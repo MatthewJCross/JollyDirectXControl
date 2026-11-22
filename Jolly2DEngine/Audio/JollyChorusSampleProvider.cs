@@ -2,18 +2,12 @@
 
 namespace Jolly2DEngine.Audio
 {
-    public sealed class JollyChorusSampleProvider : ISampleProvider
+    public sealed class JollyChorusSampleProvider(ISampleProvider source, JollyChorus chorus) : ISampleProvider
     {
-        private readonly ISampleProvider _source;
-        private readonly JollyChorus _chorus;
+        private readonly ISampleProvider _source = source ?? throw new ArgumentNullException(nameof(source));
+        private readonly JollyChorus _chorus = chorus ?? throw new ArgumentNullException(nameof(chorus));
 
         public WaveFormat WaveFormat => _source.WaveFormat;
-
-        public JollyChorusSampleProvider(ISampleProvider source, JollyChorus chorus)
-        {
-            _source = source ?? throw new ArgumentNullException(nameof(source));
-            _chorus = chorus ?? throw new ArgumentNullException(nameof(chorus));
-        }
 
         public int Read(Span<float> buffer)
         {

@@ -32,22 +32,13 @@ namespace Jolly2DEngine.Rendering.DirectX
         UniformToFill
     }
 
-    public readonly struct SpriteVertex
+    public readonly struct SpriteVertex(float x, float y, float z, float u, float v)
     {
-        public readonly float X;
-        public readonly float Y;
-        public readonly float Z;
-        public readonly float U;
-        public readonly float V;
-
-        public SpriteVertex(float x, float y, float z, float u, float v)
-        {
-            X = x;
-            Y = y;
-            Z = z;
-            U = u;
-            V = v;
-        }
+        public readonly float X = x;
+        public readonly float Y = y;
+        public readonly float Z = z;
+        public readonly float U = u;
+        public readonly float V = v;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -93,28 +84,16 @@ namespace Jolly2DEngine.Rendering.DirectX
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
-    public struct LineVertex
+    public struct LineVertex(float x, float y, JollyColor color, float edge, float coreRatio)
     {
-        public float X;
-        public float Y;
-        public float R;
-        public float G;
-        public float B;
-        public float A;
-        public float Edge;
-        public float CoreRatio;
-
-        public LineVertex(float x, float y, JollyColor color, float edge, float coreRatio)
-        {
-            X = x;
-            Y = y;
-            R = color.R;
-            G = color.G;
-            B = color.B;
-            A = color.A;
-            Edge = edge;
-            CoreRatio = coreRatio;
-        }
+        public float X = x;
+        public float Y = y;
+        public float R = color.R;
+        public float G = color.G;
+        public float B = color.B;
+        public float A = color.A;
+        public float Edge = edge;
+        public float CoreRatio = coreRatio;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -131,24 +110,14 @@ namespace Jolly2DEngine.Rendering.DirectX
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
-    public struct TriangleVertex
+    public struct TriangleVertex(float x, float y, JollyColor color)
     {
-        public float X;
-        public float Y;
-        public float R;
-        public float G;
-        public float B;
-        public float A;
-
-        public TriangleVertex(float x, float y, JollyColor color)
-        {
-            X = x;
-            Y = y;
-            R = color.R;
-            G = color.G;
-            B = color.B;
-            A = color.A;
-        }
+        public float X = x;
+        public float Y = y;
+        public float R = color.R;
+        public float G = color.G;
+        public float B = color.B;
+        public float A = color.A;
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -216,10 +185,10 @@ namespace Jolly2DEngine.Rendering.DirectX
         private int _lineVertexCapacity;
         private int _triangleVertexCapacity;
 
-        private readonly Dictionary<DirectXTexture, ID3D11ShaderResourceView> _textureViews = new();
-        private readonly Dictionary<JollyTexture, ID3D11ShaderResourceView> _spriteTextureViews = new();
+        private readonly Dictionary<DirectXTexture, ID3D11ShaderResourceView> _textureViews = [];
+        private readonly Dictionary<JollyTexture, ID3D11ShaderResourceView> _spriteTextureViews = [];
         private readonly ConcurrentQueue<Action> _renderCommands = new();
-        private readonly List<DirectXTexture> _textures = new();
+        private readonly List<DirectXTexture> _textures = [];
 
         private JollyRenderSubmission? _latestRenderSubmission;
 
@@ -297,13 +266,18 @@ namespace Jolly2DEngine.Rendering.DirectX
             get => _maxFps;
             set
             {
+                double newValue = System.Math.Max(0.0, value);
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => MaxFPS = value);
+                    QueueRenderCommand(() =>
+                    {
+                        _maxFps = newValue;
+                        _nextFrameTimestamp = Stopwatch.GetTimestamp();
+                    });
                     return;
                 }
 
-                _maxFps = System.Math.Max(0.0, value);
+                _maxFps = newValue;
                 _nextFrameTimestamp = Stopwatch.GetTimestamp();
             }
         }
@@ -315,7 +289,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             {
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => VSync = value);
+                    QueueRenderCommand(() => _vsync = value);
                     return;
                 }
 
@@ -336,7 +310,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             {
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => ClearColor = value);
+                    QueueRenderCommand(() => _clearColor = value);
                     return;
                 }
 
@@ -351,7 +325,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             {
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => LineGlowEnabled = value);
+                    QueueRenderCommand(() => _lineGlowEnabled = value);
                     return;
                 }
 
@@ -364,13 +338,14 @@ namespace Jolly2DEngine.Rendering.DirectX
             get => _lineGlowWidth;
             set
             {
+                float newValue = MathF.Max(0.0f, value);
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => LineGlowWidth = value);
+                    QueueRenderCommand(() => _lineGlowWidth = newValue);
                     return;
                 }
 
-                _lineGlowWidth = MathF.Max(0.0f, value);
+                _lineGlowWidth = newValue;
             }
         }
 
@@ -379,13 +354,14 @@ namespace Jolly2DEngine.Rendering.DirectX
             get => _lineGlowStrength;
             set
             {
+                float newValue = MathF.Max(0.01f, value);
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => LineGlowStrength = value);
+                    QueueRenderCommand(() => _lineGlowStrength = newValue);
                     return;
                 }
 
-                _lineGlowStrength = MathF.Max(0.0f, value);
+                _lineGlowStrength = newValue;
             }
         }
 
@@ -394,13 +370,14 @@ namespace Jolly2DEngine.Rendering.DirectX
             get => _lineGlowFalloff;
             set
             {
+                float newValue = MathF.Max(0.01f, value);
                 if (_renderThreadRunning && !IsRenderThread)
                 {
-                    QueueRenderCommand(() => LineGlowFalloff = value);
+                    QueueRenderCommand(() => _lineGlowFalloff = newValue);
                     return;
                 }
 
-                _lineGlowFalloff = MathF.Max(0.01f, value);
+                _lineGlowFalloff = newValue;
             }
         }
 
@@ -485,29 +462,31 @@ namespace Jolly2DEngine.Rendering.DirectX
 
         public void StartRenderLoop()
         {
-            if (_disposed)
+            if (!_disposed)
+            {
+                if (!_initialized)
+                {
+                    throw new InvalidOperationException("DirectXRenderer must be initialized before starting the render loop.");
+                }
+
+                if (_renderThreadRunning)
+                {
+                    return;
+                }
+
+                _renderThreadRunning = true;
+                _renderThread = new Thread(RenderLoop)
+                {
+                    IsBackground = true,
+                    Name = "Jolly2D DirectX Render Thread",
+                    Priority = ThreadPriority.AboveNormal
+                };
+                _renderThread.Start();
+            }
+            else
             {
                 throw new ObjectDisposedException(nameof(DirectXRenderer));
             }
-
-            if (!_initialized)
-            {
-                throw new InvalidOperationException("DirectXRenderer must be initialized before starting the render loop.");
-            }
-
-            if (_renderThreadRunning)
-            {
-                return;
-            }
-
-            _renderThreadRunning = true;
-            _renderThread = new Thread(RenderLoop)
-            {
-                IsBackground = true,
-                Name = "Jolly2D DirectX Render Thread",
-                Priority = ThreadPriority.AboveNormal
-            };
-            _renderThread.Start();
         }
 
         public void StopRenderLoop()
@@ -639,7 +618,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
         private void CreateDevice()
         {
-            Result result = D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, Array.Empty<FeatureLevel>(), out _device, out _context);
+            Result result = D3D11.D3D11CreateDevice(null, DriverType.Hardware, DeviceCreationFlags.BgraSupport, [], out _device, out _context);
             result.CheckError();
         }
 
@@ -1187,15 +1166,9 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             ArgumentNullException.ThrowIfNull(pixels);
 
-            if (width <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(width));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
 
-            if (height <= 0)
-            {
-                throw new ArgumentOutOfRangeException(nameof(height));
-            }
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
 
             int requiredSize = checked(width * height * 4);
 
@@ -1282,7 +1255,7 @@ namespace Jolly2DEngine.Rendering.DirectX
                 fixed (byte* pixelPointer = pixels)
                 {
                     SubresourceData subresourceData = new((IntPtr)pixelPointer, (uint)(image.Width * 4), 0);
-                    return _device.CreateTexture2D(description, new[] { subresourceData });
+                    return _device.CreateTexture2D(description, [subresourceData]);
                 }
             }
         }
@@ -1387,7 +1360,7 @@ namespace Jolly2DEngine.Rendering.DirectX
                 throw new InvalidOperationException("DirectX device has not been initialized.");
             }
 
-            if (!_textureViews.ContainsKey(texture))
+            if (!_textureViews.TryGetValue(texture, out ID3D11ShaderResourceView? oldShaderResourceView))
             {
                 throw new InvalidOperationException("The texture is not registered with this renderer.");
             }
@@ -1404,7 +1377,6 @@ namespace Jolly2DEngine.Rendering.DirectX
                 gpuTexture.Dispose();
             }
 
-            ID3D11ShaderResourceView oldShaderResourceView = _textureViews[texture];
             _textureViews[texture] = newShaderResourceView;
             texture.Image = image;
             oldShaderResourceView.Dispose();
@@ -1513,72 +1485,66 @@ namespace Jolly2DEngine.Rendering.DirectX
                     return;
                 }
 
-                using (JollyDiagnosticScope renderProfile = _diagnostics == null ? default : _diagnostics.MeasureRender())
+                using JollyDiagnosticScope renderProfile = _diagnostics == null ? default : _diagnostics.MeasureRender();
+                JollyRenderSubmission? submission = Volatile.Read(ref _latestRenderSubmission);
+                using (JollyProfileScope profile = new(_profileRenderSetup))
                 {
-                    JollyRenderSubmission? submission = Volatile.Read(ref _latestRenderSubmission);
-                    using (JollyProfileScope profile = new(_profileRenderSetup))
+                    _context.OMSetRenderTargets(_renderTargetView);
+
+                    if (submission != null && submission.Camera.ViewportScale != 1.0f)
                     {
-                        _context.OMSetRenderTargets(_renderTargetView);
-
-                        if (submission != null && submission.Camera.ViewportScale != 1.0f)
-                        {
-                            CameraState camera = submission.Camera;
-
-                            float viewportWidth = camera.ViewportSize.X * camera.ViewportScale;
-                            float viewportHeight = camera.ViewportSize.Y * camera.ViewportScale;
-
-                            _context.RSSetViewport(new Viewport(camera.ViewportOffset.X, camera.ViewportOffset.Y, viewportWidth, viewportHeight, 0.0f, 1.0f));
-                        }
-                        else
-                        {
-                            _context.RSSetViewport(new Viewport(0, 0, _width, _height, 0.0f, 1.0f));
-                        }
-                    }
-
-                    if (_clearEveryFrame)
-                    {
-                        using (JollyProfileScope profile = new(_profileRenderClear))
-                        {
-                            MediaColor color = _clearColor;
-                            _context.ClearRenderTargetView(_renderTargetView, new Color4(color.R / 255.0f, color.G / 255.0f, color.B / 255.0f, color.A / 255.0f));
-                        }
-                    }
-
-                    if (_hasImage && _shaderResourceView != null)
-                    {
-                        using (JollyProfileScope profile = new(_profileRenderImage))
-                        {
-                            RenderImage();
-                        }
-                    }
-
-                    if (submission != null)
-                    {
-                        JollyRenderFrame renderFrame = submission.Frame;
                         CameraState camera = submission.Camera;
 
-                        using (JollyProfileScope profile = new(_profileRenderTriangles))
-                        {
-                            RenderTriangles(renderFrame, camera);
-                        }
+                        float viewportWidth = camera.ViewportSize.X * camera.ViewportScale;
+                        float viewportHeight = camera.ViewportSize.Y * camera.ViewportScale;
 
-                        using (JollyProfileScope profile = new(_profileRenderLines))
-                        {
-                            RenderLines(renderFrame, camera);
-                        }
-
-                        using (JollyProfileScope profile = new(_profileRenderSprites))
-                        {
-                            RenderSprites(renderFrame, camera, true);
-                            RenderSprites(renderFrame, camera, false);
-                        }
+                        _context.RSSetViewport(new Viewport(camera.ViewportOffset.X, camera.ViewportOffset.Y, viewportWidth, viewportHeight, 0.0f, 1.0f));
                     }
-
-                    using (JollyProfileScope profile = new(_profileRenderPresent))
+                    else
                     {
-                        PresentFlags presentFlags = !VSync && _tearingSupported ? PresentFlags.AllowTearing : PresentFlags.None;
-                        _swapChain.Present(VSync ? 1u : 0u, presentFlags);
+                        _context.RSSetViewport(new Viewport(0, 0, _width, _height, 0.0f, 1.0f));
                     }
+                }
+
+                if (_clearEveryFrame)
+                {
+                    using JollyProfileScope profile = new(_profileRenderClear);
+                    MediaColor color = _clearColor;
+                    _context.ClearRenderTargetView(_renderTargetView, new Color4(color.R / 255.0f, color.G / 255.0f, color.B / 255.0f, color.A / 255.0f));
+                }
+
+                if (_hasImage && _shaderResourceView != null)
+                {
+                    using JollyProfileScope profile = new(_profileRenderImage);
+                    RenderImage();
+                }
+
+                if (submission != null)
+                {
+                    JollyRenderFrame renderFrame = submission.Frame;
+                    CameraState camera = submission.Camera;
+
+                    using (JollyProfileScope profile = new(_profileRenderTriangles))
+                    {
+                        RenderTriangles(renderFrame, camera);
+                    }
+
+                    using (JollyProfileScope profile = new(_profileRenderLines))
+                    {
+                        RenderLines(renderFrame, camera);
+                    }
+
+                    using (JollyProfileScope profile = new(_profileRenderSprites))
+                    {
+                        RenderSprites(renderFrame, camera, true);
+                        RenderSprites(renderFrame, camera, false);
+                    }
+                }
+
+                using (JollyProfileScope profile = new(_profileRenderPresent))
+                {
+                    PresentFlags presentFlags = !VSync && _tearingSupported ? PresentFlags.AllowTearing : PresentFlags.None;
+                    _swapChain.Present(VSync ? 1u : 0u, presentFlags);
                 }
             }
             finally
@@ -1973,10 +1939,8 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             if (instances.Count > 0)
             {
-                using (JollyProfileScope drawProfile = new(_profileSpriteDraw))
-                {
-                    DrawSpriteBatch(instances, batchShaderResourceView);
-                }
+                using JollyProfileScope drawProfile = new(_profileSpriteDraw);
+                DrawSpriteBatch(instances, batchShaderResourceView);
             }
 
             _diagnostics?.SetSpriteCount(_renderSpriteCount);
@@ -1986,7 +1950,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             _diagnostics?.SetTextureCount(_textureViews.Count);
         }
 
-        private bool IsSpriteVisible(JollySpriteSnapshot sprite, CameraState camera)
+        private static bool IsSpriteVisible(JollySpriteSnapshot sprite, CameraState camera)
         {
             float halfWidth = MathF.Abs(sprite.Width * sprite.Scale.X) * 0.5f;
             float halfHeight = MathF.Abs(sprite.Height * sprite.Scale.Y) * 0.5f;
@@ -2049,7 +2013,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             return _renderTargetView;
         }
 
-        public void Resize(int width, int height, ID3D11RenderTargetView? _renderTargetView1)
+        public void Resize(int width, int height)//, ID3D11RenderTargetView? _renderTargetView1)
         {
             if (width <= 0 || height <= 0)
             {
@@ -2058,7 +2022,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             if (_renderThreadRunning && !IsRenderThread)
             {
-                QueueRenderCommand(() => Resize(width, height, Get_renderTargetView1()));
+                QueueRenderCommand(() => Resize(width, height/*, Get_renderTargetView1()*/));
                 return;
             }
 
@@ -2072,7 +2036,7 @@ namespace Jolly2DEngine.Rendering.DirectX
                 return;
             }
 
-            _context.OMSetRenderTargets(Array.Empty<ID3D11RenderTargetView>());
+            _context.OMSetRenderTargets([]);
 
             _context.Flush();
 
@@ -2090,7 +2054,11 @@ namespace Jolly2DEngine.Rendering.DirectX
             _spriteConstantBufferWidth = 0.0f;
             _spriteConstantBufferHeight = 0.0f;
 
-            _context.OMSetRenderTargets(renderTargetView: _renderTargetView);
+            if (_renderTargetView is not null)
+            {
+                _context.OMSetRenderTargets(renderTargetView: _renderTargetView);
+            }
+
             _context.RSSetViewport(new Viewport(0, 0, _width, _height, 0.0f, 1.0f));
         }
 
@@ -2121,22 +2089,13 @@ namespace Jolly2DEngine.Rendering.DirectX
             }
         }
 
-        private readonly struct ImageVertex
+        private readonly struct ImageVertex(float x, float y, float z, float u, float v)
         {
-            public readonly float X;
-            public readonly float Y;
-            public readonly float Z;
-            public readonly float U;
-            public readonly float V;
-
-            public ImageVertex(float x, float y, float z, float u, float v)
-            {
-                X = x;
-                Y = y;
-                Z = z;
-                U = u;
-                V = v;
-            }
+            public readonly float X = x;
+            public readonly float Y = y;
+            public readonly float Z = z;
+            public readonly float U = u;
+            public readonly float V = v;
         }
 
         public void Dispose()
