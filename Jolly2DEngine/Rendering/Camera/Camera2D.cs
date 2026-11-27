@@ -206,12 +206,7 @@ namespace Jolly2DEngine.Rendering.Camera
 
         public Matrix3x2 GetWorldToScreenMatrix()
         {
-            Matrix3x2 matrix = Matrix3x2.CreateTranslation(-_position);
-            matrix *= Matrix3x2.CreateRotation(-_rotation);
-            matrix *= Matrix3x2.CreateScale(_zoom);
-            matrix *= Matrix3x2.CreateTranslation(ViewportSize.X * 0.5f, ViewportSize.Y * 0.5f);
-
-            return matrix;
+            return CaptureState().GetWorldToScreenMatrix();
         }
 
         public CameraState CaptureState()

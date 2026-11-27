@@ -1,4 +1,4 @@
-using Jolly2DEngine.Diagnostics;
+﻿using Jolly2DEngine.Diagnostics;
 using Jolly2DEngine.Graphics;
 using Jolly2DEngine.Math;
 using Jolly2DEngine.Rendering.Camera;
@@ -1491,19 +1491,8 @@ namespace Jolly2DEngine.Rendering.DirectX
                 {
                     _context.OMSetRenderTargets(_renderTargetView);
 
-                    if (submission != null && submission.Camera.ViewportScale != 1.0f)
-                    {
-                        CameraState camera = submission.Camera;
-
-                        float viewportWidth = camera.ViewportSize.X * camera.ViewportScale;
-                        float viewportHeight = camera.ViewportSize.Y * camera.ViewportScale;
-
-                        _context.RSSetViewport(new Viewport(camera.ViewportOffset.X, camera.ViewportOffset.Y, viewportWidth, viewportHeight, 0.0f, 1.0f));
-                    }
-                    else
-                    {
-                        _context.RSSetViewport(new Viewport(0, 0, _width, _height, 0.0f, 1.0f));
-                    }
+                    // Geometry is already transformed into physical render-target pixels.
+                    _context.RSSetViewport(new Viewport(0, 0, _width, _height, 0.0f, 1.0f));
                 }
 
                 if (_clearEveryFrame)
@@ -1603,8 +1592,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             Vector2 cameraPosition = camera.Position;
             float cameraZoom = camera.Zoom;
             float cameraRotation = camera.Rotation;
-            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * 0.5f;
-            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * 0.5f;
+            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * camera.ViewportScale * 0.5f;
+            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * camera.ViewportScale * 0.5f;
             float effectiveZoom = cameraZoom * camera.ViewportScale;
 
             foreach (JollyLineSnapshot line in frame.Lines)
@@ -1732,8 +1721,8 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             Vector2 cameraPosition = camera.Position;
             float cameraRotation = camera.Rotation;
-            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * 0.5f;
-            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * 0.5f;
+            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * camera.ViewportScale * 0.5f;
+            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * camera.ViewportScale * 0.5f;
             float effectiveZoom = camera.Zoom * camera.ViewportScale;
 
             foreach (JollyTriangleSnapshot triangle in frame.Triangles)
@@ -1812,8 +1801,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             Vector2 cameraPosition = camera.Position;
             float cameraZoom = camera.Zoom * camera.ViewportScale;
             float cameraRotation = camera.Rotation;
-            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * 0.5f;
-            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * 0.5f;
+            float viewportCenterX = camera.ViewportOffset.X + camera.ViewportSize.X * camera.ViewportScale * 0.5f;
+            float viewportCenterY = camera.ViewportOffset.Y + camera.ViewportSize.Y * camera.ViewportScale * 0.5f;
 
             using (JollyProfileScope profile = new(_profileSpriteSetup))
             {
@@ -1981,8 +1970,8 @@ namespace Jolly2DEngine.Rendering.DirectX
 
                 float effectiveZoom = camera.Zoom * camera.ViewportScale;
 
-                float screenX = relativePosition.X * effectiveZoom + camera.ViewportOffset.X + camera.ViewportSize.X * 0.5f;
-                float screenY = relativePosition.Y * effectiveZoom + camera.ViewportOffset.Y + camera.ViewportSize.Y * 0.5f;
+                float screenX = relativePosition.X * effectiveZoom + camera.ViewportOffset.X + camera.ViewportSize.X * camera.ViewportScale * 0.5f;
+                float screenY = relativePosition.Y * effectiveZoom + camera.ViewportOffset.Y + camera.ViewportSize.Y * camera.ViewportScale * 0.5f;
 
                 minX = MathF.Min(minX, screenX);
                 maxX = MathF.Max(maxX, screenX);

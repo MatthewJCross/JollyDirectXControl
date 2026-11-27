@@ -3,6 +3,10 @@
   "WorkspaceRootPath": "F:\\JollyProjects\\JollyDirectXControl\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{68A7C382-83FF-7B0C-8477-AFD68C6F74F5}|JollyDirectXTest\\JollyDirectXTestCtrl.csproj|f:\\jollyprojects\\jollydirectxcontrol\\jollydirectxtest\\game\\mygame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{68A7C382-83FF-7B0C-8477-AFD68C6F74F5}|JollyDirectXTest\\JollyDirectXTestCtrl.csproj|solutionrelative:jollydirectxtest\\game\\mygame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\jollydirectxcontrol\\jolly2dengine\\rendering\\directx\\directxcontrol.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\rendering\\directx\\directxcontrol.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
@@ -47,19 +51,31 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "DirectXControl.xaml.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "ToolTip": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs*",
-              "RelativeToolTip": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs*",
-              "ViewState": "AgIAAA4BAAAAAAAAAAA8wC4BAABRAAAAAAAAAA==",
+              "Title": "MyGame.cs",
+              "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\JollyDirectXTest\\Game\\MyGame.cs",
+              "RelativeDocumentMoniker": "JollyDirectXTest\\Game\\MyGame.cs",
+              "ToolTip": "F:\\JollyProjects\\JollyDirectXControl\\JollyDirectXTest\\Game\\MyGame.cs",
+              "RelativeToolTip": "JollyDirectXTest\\Game\\MyGame.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACYCAABAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-22T18:22:25.319Z",
+              "WhenOpened": "2026-11-23T08:13:08.725Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "DirectXControl.xaml.cs",
+              "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
+              "RelativeDocumentMoniker": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
+              "ToolTip": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
+              "RelativeToolTip": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
+              "ViewState": "AgIAAIwBAAAAAAAAAAA5wC4BAABRAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-22T18:22:25.319Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "DirectXRenderer.cs",
               "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
               "RelativeDocumentMoniker": "Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
@@ -67,12 +83,11 @@
               "RelativeToolTip": "Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
               "ViewState": "AgIAAMgHAAAAAAAAAAAuwOgHAABaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-22T18:04:54.123Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-22T18:04:54.123Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 3,
               "Title": "JollyChorusSampleProvider.cs",
               "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
               "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
@@ -80,12 +95,11 @@
               "RelativeToolTip": "Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAqwBUAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T11:04:58.089Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-12T11:04:58.089Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 5,
               "Title": "VariableSpeedSampleProvider.cs",
               "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
               "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
@@ -97,7 +111,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 4,
               "Title": "JollyAudioManager.cs",
               "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyAudioManager.cs",
               "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\JollyAudioManager.cs",
@@ -109,7 +123,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 6,
               "Title": "TronGame.cs",
               "DocumentMoniker": "F:\\JollyProjects\\JollyDirectXControl\\Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",
               "RelativeDocumentMoniker": "Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",

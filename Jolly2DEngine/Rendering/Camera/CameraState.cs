@@ -28,7 +28,7 @@ namespace Jolly2DEngine.Rendering.Camera
             matrix *= Matrix3x2.CreateRotation(-Rotation);
             matrix *= Matrix3x2.CreateScale(Zoom * ViewportScale);
 
-            matrix *= Matrix3x2.CreateTranslation(ViewportOffset.X + ViewportSize.X * 0.5f, ViewportOffset.Y + ViewportSize.Y * 0.5f);
+            matrix *= Matrix3x2.CreateTranslation(ViewportOffset.X + ViewportSize.X * ViewportScale * 0.5f, ViewportOffset.Y + ViewportSize.Y * ViewportScale * 0.5f);
 
             return matrix;
         }
