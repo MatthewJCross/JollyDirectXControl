@@ -57,7 +57,11 @@ namespace Jolly2DEngine.Rendering.DirectX
             Camera.SetViewport((float)control.ActualWidth, (float)control.ActualHeight);
         }
 
-        public Task<JollyPixelCapture> CaptureOffscreenAsync() => _control.CaptureOffscreenAsync();
+        public double GpuMeshMilliseconds => _control.GpuMeshMilliseconds;
+        public double GpuMeshAverageMilliseconds => _control.GpuMeshAverageMilliseconds;
+        public double GpuMeshPeakMilliseconds => _control.GpuMeshPeakMilliseconds;
+        public void ReleaseTarget(string name) => _control.ReleaseTarget(name);
+        public Task<JollyPixelCapture> CaptureOffscreenAsync(string? targetName = null) => _control.CaptureOffscreenAsync(targetName);
 
         public override JollyTexture LoadTexture(string filePath)
         {

@@ -22,6 +22,8 @@ namespace Jolly3DDemo
         private int drawPending;
         private readonly Jolly2DEngine.Diagnostics.JollyDiagnostics diagnostics = new();
 
+        private readonly JollyTriangleBatch streaming = new();
+        private int previousScene = -1;
         private float angle;
         private float objectYaw, objectPitch;
         private Vector3 cameraTarget;
@@ -100,7 +102,7 @@ namespace Jolly3DDemo
         {
             if (renderer == null) return;
             try {
-                var capture = await renderer.CaptureOffscreenAsync();
+                var capture = await renderer.CaptureOffscreenAsync(Scene.SelectedIndex==15 ? "demo-a" : null);
                 var dialog = new Microsoft.Win32.SaveFileDialog { Filter="PNG image|*.png", FileName="offscreen.png" };
                 if (dialog.ShowDialog(this) != true) return;
                 var bgra = capture.RgbaPixels;
@@ -155,8 +157,10 @@ namespace Jolly3DDemo
             int scene = Scene.SelectedIndex;
             bool alpha = Blend.IsChecked == true || scene == 4;
             var state = new JollyMeshState(Depth.IsChecked == true, !alpha, alpha, Cull.IsChecked == true, Wire.IsChecked == true, Linear.IsChecked == true, (JollyTextureAddress)Address.SelectedIndex);
+            long buildStart = System.Diagnostics.Stopwatch.GetTimestamp();
             var draws = new List<JollyMeshDraw>();
             var offscreen = new List<JollyMeshDraw>();
+            var passes = new List<JollyTargetPass>();
             var material = new JollyMaterial(Eye:camera.Position, Ambient:(float)Ambient.Value, Specular:(float)Specular.Value, Effect:(JollyMeshEffect)Effect.SelectedIndex);
             var rotation = Matrix4x4.CreateRotationY(angle + objectYaw) * Matrix4x4.CreateRotationX(angle * .6f + objectPitch);
             void Add(JollyMesh mesh, Matrix4x4 world, JollyTexture? tex, Vector4 tint) => draws.Add(new(mesh, world, vp, tex, state, tint));
@@ -170,7 +174,7 @@ namespace Jolly3DDemo
             }
             else if (scene == 7)
             {
-                int n = (int)Count.Value;
+                int n = Math.Min(10000, (int)Count.Value);
                 int side = (int)Math.Ceiling(Math.Pow(n, 1.0 / 3));
                 for (int i = 0; i < n; i++)
                     Add(cube, Matrix4x4.CreateScale(.22f) * rotation * Matrix4x4.CreateTranslation((i % side - (side-1)*.5f) * .5f, (i / side % side - (side-1)*.5f) * .5f, -(i / (side*side)) * .5f), checker, Vector4.One);
@@ -181,7 +185,42 @@ namespace Jolly3DDemo
                 var lit=material with { Diffuse=0, PointLight=new JollyPointLight(new Vector3(2,1,2),new Vector3(1,.1f,.1f),5,(float)PointIntensity.Value), SecondPointLight=new JollyPointLight(new Vector3(-2,1,2),new Vector3(.1f,.4f,1),5,(float)PointIntensity.Value) };
                 draws.Add(new(cube,rotation,vp,checker,state,Vector4.One,lit));
             }
-            else if(scene==10) {
+            else if(scene==17 && BenchmarkMode.SelectedIndex!=2) {
+                int n=Math.Min(10000,(int)Count.Value), side=(int)Math.Ceiling(Math.Sqrt(n));
+                for(int i=0;i<n;i++) {
+                    var world=Matrix4x4.CreateScale(.12f)*Matrix4x4.CreateTranslation((i%side-side*.5f)*.18f,(i/side-side*.5f)*.18f,0);
+                    draws.Add(new(triangle,world,vp,checker,state with { AlphaBlend=false,BlendMode=JollyBlendMode.Opaque },Material:BenchmarkMode.SelectedIndex==0?new JollyMaterial(Lit:false):null));
+                }
+            }
+            else if(scene==12 || scene==17) {
+                int n = (int)Count.Value;
+                int side = (int)Math.Ceiling(Math.Sqrt(n));
+                for (int i=0;i<n;i++) {
+                    float x=(i%side-(side-1)*.5f)*.18f, y=(i/side-(side-1)*.5f)*.18f;
+                    float z=.3f*MathF.Sin(angle*2+x*3+y*2);
+                    streaming.Add(new(new(x-.08f,y-.08f,z),new(0,1),new(1,.3f,.2f,1)),new(new(x+.08f,y-.08f,z),new(1,1),new(.2f,1,.4f,1)),new(new(x,y+.08f,z),new(.5f,0),new(.3f,.5f,1,1)),vp,checker,state);
+                }
+                draws.AddRange(streaming.Finish());
+            }
+            else if(scene==13) {
+                Add(cube,rotation*Matrix4x4.CreateTranslation(-.4f,0,-.5f),checker,Vector4.One);
+                draws.Add(new(cube,rotation*Matrix4x4.CreateTranslation(.4f,0,.5f),vp,checker,state with { BlendMode=(JollyBlendMode)BlendMode.SelectedIndex, AlphaBlend=true, DepthWrite=false },new Vector4(.3f,.7f,1,.5f)));
+            }
+            else if(scene==15) {
+                var secondary=new JollyCamera3D { Position=new(2,2,4) }; var svp=secondary.ViewProjection(1);
+                bool clear=previousScene!=scene || PreserveTarget.IsChecked!=true;
+                passes.Add(new("demo-a",512,512,[new(cube,rotation,svp,checker,state,new Vector4(1,.3f,.2f,1))],clear,clear,clear));
+                passes.Add(new("demo-b",256,256,[new(cube,rotation,svp,checker,state,new Vector4(.2f,.5f,1,1))],clear,clear,clear));
+                draws.Add(new(cube,rotation*Matrix4x4.CreateTranslation(-.8f,0,0),vp,State:state,SampleTarget:"demo-a"));
+                draws.Add(new(cube,rotation*Matrix4x4.CreateTranslation(.8f,0,0),vp,State:state,SampleTarget:"demo-b"));
+            }
+            else if(scene==16) {
+                var write=new JollyStencilState(1,Front:new(Pass:JollyStencilOperation.Replace));
+                var test=new JollyStencilState(1,WriteMask:0,Front:new(Comparison:JollyDepthComparison.Equal));
+                draws.Add(new(triangle,Matrix4x4.Identity,vp,State:state with { DepthTest=false,DepthWrite=false,Stencil=write }));
+                draws.Add(new(cube,rotation,vp,checker,state with { DepthTest=false,DepthWrite=false,Stencil=test },Vector4.One));
+            }
+            else if(scene==10 || scene==14) {
                 var secondary = new JollyCamera3D { Position = new(2,2,4) };
                 offscreen.Add(new(cube,rotation,secondary.ViewProjection(1),checker,new JollyMeshState(),new Vector4(1,.6f,.3f,1),material with { Eye=secondary.Position, Effect=JollyMeshEffect.None }));
                 draws.Add(new(cube,rotation,vp,null,state,Vector4.One,material with { Lit=false },true));
@@ -189,9 +228,11 @@ namespace Jolly3DDemo
             else
                 Add(cube, rotation, checker, Vector4.One);
 
-            renderer.SubmitFrame(new JollyRenderFrame(scene == 6 && overlay != null ? [overlay] : [], null, null, draws, offscreen, 256 << TargetSize.SelectedIndex, 256 << TargetSize.SelectedIndex, sortTransparentMeshes: true));
+            double buildMs = System.Diagnostics.Stopwatch.GetElapsedTime(buildStart).TotalMilliseconds;
+            renderer.SubmitFrame(new JollyRenderFrame(scene == 6 && overlay != null ? [overlay] : [], null, null, draws, offscreen, 256 << TargetSize.SelectedIndex, 256 << TargetSize.SelectedIndex, sortTransparentMeshes: scene != 12 && scene != 13 && scene != 16 && scene != 17, clearOffscreenColour: scene != 14 || previousScene != scene || PreserveTarget.IsChecked != true, clearOffscreenDepth: scene != 14 || previousScene != scene || PreserveTarget.IsChecked != true, targetPasses:passes));
+            previousScene = scene;
             var stats = diagnostics.GetSnapshot();
-            Stats.Text = $"{GameView.FPS:F0} FPS | {draws.Count} objects | {stats.RenderDrawCallCount} GPU calls | {stats.RenderTimeMilliseconds:F2} ms CPU render";
+            Stats.Text = $"{GameView.FPS:F0} FPS | {draws.Sum(d => d.Mesh.TriangleCount)} triangles | {draws.Count} batches | {stats.RenderDrawCallCount} GPU calls | {stats.RenderTimeMilliseconds:F2} ms render | {buildMs:F2} ms build | GPU mesh {renderer.GpuMeshMilliseconds:F2} ms (avg {renderer.GpuMeshAverageMilliseconds:F2}, peak {renderer.GpuMeshPeakMilliseconds:F2})";
         }
     }
 }

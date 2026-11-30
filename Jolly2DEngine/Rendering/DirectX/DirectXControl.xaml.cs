@@ -454,7 +454,11 @@ namespace Jolly2DEngine.Rendering.DirectX
             _renderer.AddTexture(texture);
         }
 
-        public Task<JollyPixelCapture> CaptureOffscreenAsync() => _renderer?.CaptureOffscreenAsync() ?? Task.FromException<JollyPixelCapture>(new InvalidOperationException("Renderer is not ready."));
+        public double GpuMeshMilliseconds => _renderer?.GpuMeshMilliseconds ?? -1;
+        public double GpuMeshAverageMilliseconds => _renderer?.GpuMeshAverageMilliseconds ?? -1;
+        public double GpuMeshPeakMilliseconds => _renderer?.GpuMeshPeakMilliseconds ?? -1;
+        public void ReleaseTarget(string name) => _renderer?.ReleaseTarget(name);
+        public Task<JollyPixelCapture> CaptureOffscreenAsync(string? targetName = null) => _renderer?.CaptureOffscreenAsync(targetName) ?? Task.FromException<JollyPixelCapture>(new InvalidOperationException("Renderer is not ready."));
 
         internal void SubmitRenderFrame(JollyRenderFrame frame, Jolly2DEngine.Rendering.Camera.Camera2D camera)
         {

@@ -199,3 +199,25 @@ See [finalisation regression checklist](E8-Finalisation.md) for test coverage ta
 ## License
 
 Add the repository's chosen licence here before publishing or redistributing the project. No licence terms are implied by this README.
+
+### Dynamic geometry (E9 development)
+Transient meshes now use reusable, geometrically growing dynamic vertex/index buffers with WriteDiscard uploads. Persistent meshes retain their existing cache. Offscreen passes may preserve colour and depth independently using the optional JollyRenderFrame clear flags; new targets always clear. The default clear colour and behaviour are unchanged. Extended depth comparisons are available. This is a source-only checkpoint: Windows build, stress tests, multiple render targets, multiple texture bindings, custom blend/stencil states and nonblocking readback remain outstanding.
+
+### E9 GPU streaming extension
+`JollyMeshState.BlendMode` selects default/opaque/alpha/additive/premultiplied/multiply blending. `JollyMeshDraw.SecondTexture` binds an optional second texture to custom pixel shaders at t1 (same sampler settings at s1). The 3D demo includes dynamic triangle streaming, blend modes and persistent offscreen colour/depth scenes. Existing defaults remain unchanged. GPU timestamps, nonblocking staging readback, stencil configuration and multiple persistent targets are not yet implemented. Windows build and GPU regression tests are required.
+
+### E9 final development checkpoint
+
+Dynamic streaming uses reusable vertex/index buffers. The demo permits up to 100,000 animated triangles (static cube stress remains capped at 10,000). CPU geometry build time is reported separately from renderer CPU time; neither is a GPU timestamp. Batches split at 65,532 vertices. Custom mesh shaders can bind four textures at t0–t3 and corresponding samplers at s0–s3. Offscreen capture now queues up to three staging copies and polls with a nonblocking map on the render thread; requests time out after five seconds and pending requests are cancelled at shutdown. CPU pixel copying still has a cost. Capture API compatibility and Windows runtime behaviour require testing.
+
+Remaining: GPU timestamp queries, full stencil configuration, multiple independent persistent render targets and Windows regression validation. Existing single persistent offscreen target is retained.
+
+### E9.12–E9.14: named targets, stencil and GPU timing
+
+`JollyRenderFrame(targetPasses: ...)` accepts ordered `JollyTargetPass` objects. Each name owns an independent RGBA8 colour and D24S8 depth/stencil surface, recreated on size changes. Set clear flags false to preserve contents. `JollyMeshDraw(SampleTarget: "name")` samples a previously rendered target in slot 0; sampling the active target is skipped. `CaptureOffscreenAsync("name")` captures that target; `ReleaseTarget(name)` queues disposal on the render thread. Release unused names explicitly.
+
+`JollyMeshState.Stencil` accepts reference, masks and independent face comparisons/operations. Null disables stencil. Named passes independently clear stencil to zero.
+
+GPU mesh timing uses four asynchronous timestamp/disjoint query sets, polls without flushing and drops samples if all slots are busy. Last/EMA/peak milliseconds are exposed on DirectXJollyRenderer; -1 means no valid sample yet. Measures mesh passes, not Present, CPU geometry generation or isolated uploads.
+
+Jolly3DDemo adds Multiple render targets, Stencil masking and GPU benchmark (static/instanced/streamed). Test in Release x64; compare identical counts and camera settings, noting static mode disables instancing via an unlit material. Windows compilation and GPU validation are required.

@@ -26,3 +26,12 @@ The preview uses reusable dynamic GPU vertex/index buffers, a cached render-stat
 ## Verification status
 
 Source and project XML reviewed; Windows build and GPU execution have not been performed in the Linux editing environment. The existing local NuGet package is unchanged; build the engine project to obtain the updated DLL.
+
+## E9 streaming checks
+- Dynamic triangle streaming: use Count to select up to 10,000 animated triangles; compare FPS and GPU calls with the static Stress test (different geometry workloads).
+- Blend modes: choose opaque, alpha, additive, premultiplied or multiply in the side panel. Premultiplied mode expects premultiplied source colour.
+- Persistent render target: toggle Preserve offscreen colour/depth; change scene or target size to reset. Capture offscreen exports the target.
+- Regression: exercise all original scenes, resize, camera input, and Tron in Release x64.
+- GPU timestamps, nonblocking staging readback, full stencil controls and multiple independently persistent targets remain outstanding. Capture is asynchronous to the caller but may block the render thread.
+
+E9: Select Dynamic triangle streaming and test 10,000, 25,000, 50,000 and 100,000 triangles. Expect multiple batches above 21,844 triangles. Compare CPU build and render times separately. Test Capture offscreen in Render to texture, including repeated captures, resizing and closing. Check all original scenes and Tron. GPU execution time is not measured by the CPU counters.

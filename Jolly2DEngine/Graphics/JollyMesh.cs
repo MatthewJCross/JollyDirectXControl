@@ -5,14 +5,21 @@ namespace Jolly2DEngine.Graphics;
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct JollyVertex3D(Vector3 Position, Vector2 UV, Vector4 Colour, Vector3 Normal = default);
 public enum JollyTextureAddress { Clamp, Wrap, Mirror }
-public sealed record JollyMeshState(bool DepthTest = true, bool DepthWrite = true, bool AlphaBlend = false, bool CullBack = false, bool Wireframe = false, bool LinearFilter = false, JollyTextureAddress Address = JollyTextureAddress.Clamp);
+public enum JollyBlendMode { Default, Opaque, Alpha, Additive, Premultiplied, Multiply }
+public sealed record JollyMeshState(bool DepthTest = true, bool DepthWrite = true, bool AlphaBlend = false, bool CullBack = false, bool Wireframe = false, bool LinearFilter = false, JollyTextureAddress Address = JollyTextureAddress.Clamp, JollyDepthComparison DepthComparison = JollyDepthComparison.LessEqual, JollyBlendMode BlendMode = JollyBlendMode.Default, JollyStencilState? Stencil = null)
+{
+    public bool IsBlended => BlendMode == JollyBlendMode.Default ? AlphaBlend : BlendMode != JollyBlendMode.Opaque;
+}
+public enum JollyDepthComparison { LessEqual, Less, Equal, Always, Greater, GreaterEqual, Never, NotEqual }
 public sealed class JollyMesh
 {
     internal readonly JollyVertex3D[] Vertices;
     internal readonly uint[] Indices;
+    public bool Transient { get; }
     public int TriangleCount => Indices.Length / 3;
-    public JollyMesh(IEnumerable<JollyVertex3D> vertices, IEnumerable<uint> indices)
+    public JollyMesh(IEnumerable<JollyVertex3D> vertices, IEnumerable<uint> indices, bool transient = false)
     {
+        Transient = transient;
         Vertices = vertices.ToArray(); Indices = indices.ToArray();
         if (Vertices.Length == 0 || Indices.Length == 0 || Indices.Length % 3 != 0 || Indices.Any(i => i >= Vertices.Length)) throw new ArgumentException("Invalid triangle mesh.");
     }
@@ -30,7 +37,7 @@ public sealed class JollyMesh
         return new(v,ix);
     }
 }
-public sealed record JollyMeshDraw(JollyMesh Mesh, Matrix4x4 World, Matrix4x4 ViewProjection, JollyTexture? Texture = null, JollyMeshState? State = null, Vector4? Tint = null, JollyMaterial? Material = null, bool SampleOffscreen = false);
+public sealed record JollyMeshDraw(JollyMesh Mesh, Matrix4x4 World, Matrix4x4 ViewProjection, JollyTexture? Texture = null, JollyMeshState? State = null, Vector4? Tint = null, JollyMaterial? Material = null, bool SampleOffscreen = false, JollyTexture? SecondTexture = null, JollyTexture? ThirdTexture = null, JollyTexture? FourthTexture = null, string? SampleTarget = null);
 public sealed class JollyCamera3D
 {
     public Vector3 Position {get;set;} = new(0,2,5);
@@ -48,3 +55,7 @@ public sealed record JollyMaterial(bool Lit = true, Vector3? LightDirection = nu
 public sealed record JollyPointLight(Vector3 Position, Vector3 Colour, float Range = 5, float Intensity = 1);
 // Shader source must implement VS and PS with the standard mesh input and constants ABI.
 public sealed record JollyMeshShader(string Source);
+
+public enum JollyStencilOperation { Keep, Zero, Replace, IncrementSaturate, DecrementSaturate, Invert, Increment, Decrement }
+public sealed record JollyStencilFace(JollyDepthComparison Comparison = JollyDepthComparison.Always, JollyStencilOperation Fail = JollyStencilOperation.Keep, JollyStencilOperation DepthFail = JollyStencilOperation.Keep, JollyStencilOperation Pass = JollyStencilOperation.Keep);
+public sealed record JollyStencilState(byte Reference = 1, byte ReadMask = 255, byte WriteMask = 255, JollyStencilFace? Front = null, JollyStencilFace? Back = null);

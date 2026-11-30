@@ -517,9 +517,12 @@ namespace Jolly2DEngine.Rendering.DirectX
                 }
 
                 Render();
+                PollCaptures();
+                PollMeshTiming();
             }
 
             ProcessRenderCommands();
+            CancelCaptures();
         }
 
         private void WaitForFrameLimit()
@@ -1515,7 +1518,8 @@ namespace Jolly2DEngine.Rendering.DirectX
 
                     using (JollyProfileScope profile = new(_profileRenderTriangles))
                     {
-                        RenderMeshes(renderFrame);
+                        BeginMeshTiming();
+                        try { RenderMeshes(renderFrame); } finally { EndMeshTiming(); }
                         RenderTriangles(renderFrame, camera);
                     }
 
