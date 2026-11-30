@@ -24,6 +24,38 @@ namespace Jolly2DEngine.Audio
         private bool _musicLoop;
         private bool _disposed;
 
+        private WaveOut? _pcmOutput;
+        private BufferedWaveProvider? _pcmBuffer;
+        private int _pcmRate;
+
+        // Call on the owning audio/UI thread. Input is interleaved signed stereo PCM.
+        public void SubmitStereoPcm(ReadOnlySpan<short> samples, int sampleRate)
+        {
+            ThrowIfDisposed();
+            if (samples.Length == 0) return;
+            if ((samples.Length & 1) != 0 || sampleRate < 4000 || sampleRate > 192000)
+                throw new ArgumentException("Invalid stereo PCM format.");
+            if (_pcmBuffer == null || _pcmRate != sampleRate)
+            {
+                StopPcm();
+                var buffer = new BufferedWaveProvider(new WaveFormat(sampleRate, 16, 2), TimeSpan.FromMilliseconds(200))
+                { DiscardOnBufferOverflow = true, ReadFully = true };
+                var output = new WaveOut();
+                try { output.Init(buffer); output.Volume = GetSfxVolume(); output.Play(); }
+                catch { output.Dispose(); throw; }
+                _pcmBuffer = buffer; _pcmOutput = output; _pcmRate = sampleRate;
+            }
+            byte[] bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(samples).ToArray();
+            _pcmBuffer.AddSamples(bytes, 0, bytes.Length);
+        }
+
+        public void StopPcm()
+        {
+            var output = _pcmOutput;
+            _pcmOutput = null; _pcmBuffer = null; _pcmRate = 0;
+            if (output != null) { try { output.Stop(); } finally { output.Dispose(); } }
+        }
+
         public float MasterVolume
         {
             get => _masterVolume;
@@ -376,6 +408,7 @@ namespace Jolly2DEngine.Audio
 
             _disposed = true;
 
+            StopPcm();
             StopMusic();
             StopAllSounds();
 
@@ -485,6 +518,7 @@ namespace Jolly2DEngine.Audio
         private void UpdateSfxVolumes()
         {
             float volume = GetSfxVolume();
+            if (_pcmOutput != null) _pcmOutput.Volume = volume;
 
             SoundInstance[] instances;
 
