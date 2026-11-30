@@ -1,8 +1,8 @@
 # Jolly2DEngine
 
-Jolly2DEngine is a **DirectX 11 2D engine for .NET 10 Windows applications**, designed to be embedded in WPF projects through a dedicated WPF control.
+Jolly2DEngine is a **DirectX 11 2D and 3D engine for .NET 10 Windows applications**, designed to be embedded in WPF projects through a dedicated WPF control.
 
-The aim is to provide a reusable foundation for building 2D games, visualisations, simulations and multimedia applications without having to build the rendering and supporting systems from scratch for every project.
+The aim is to provide a reusable foundation for building 2D and 3D games, visualisations, simulations and multimedia applications without having to build the rendering and supporting systems from scratch for every project.
 
 > **Project status:** Jolly2DEngine is actively evolving. The engine and its APIs may change as features are added and refined. The included demos are useful examples of the engine in practice, but some may be incomplete or still under development. The editor is also included as an ongoing project and is not yet complete.
 
@@ -25,6 +25,27 @@ The aim is to provide a reusable foundation for building 2D games, visualisation
 - **Diagnostics and profiling** to help inspect engine performance.
 
 The systems are intended to work together, while remaining useful individually where that makes sense. For example, the audio analyser and effects can also be used in a WPF music-player application rather than only in a game.
+
+## 3D rendering
+
+The 3D renderer complements the existing 2D pipeline; applications can combine both in the same frame.
+
+- Indexed meshes, vertex colours, normals, UV coordinates and world/view/projection transformations.
+- Perspective and orthographic cameras, depth testing, alpha blending, backface culling and wireframe rendering.
+- Point and linear texture filtering; clamp, wrap and mirror addressing.
+- Ambient, directional, diffuse, specular and emissive materials, alpha cutoff and two configurable point lights per material.
+- Built-in greyscale, scanline and tint effects, plus custom HLSL vertex and pixel shaders with caching.
+- Configurable offscreen rendering with independent depth storage and render-to-texture support.
+- Offscreen RGBA8 readback and PNG capture.
+- Optional back-to-front transparent mesh sorting based on projected object origins.
+
+### Rendering performance
+
+Persistent GPU vertex and index buffers avoid repeated uploads of unchanged meshes. Compatible consecutive unlit, opaque draws sharing mesh, texture and render state are automatically instanced in batches of up to 128, with independent transformations and colours. Other draws retain the individual rendering path. Shader initialisation failure also falls back to individual rendering.
+
+For 10,000 compatible objects, the expected draw-call count is 79 instead of 10,000, excluding other passes. This is a theoretical draw-call reduction, not a measured FPS improvement.
+
+The renderer exposes actual draw-call counts and CPU rendering time. CPU rendering time is not GPU execution time.
 
 ## Using the engine in a WPF application
 
@@ -56,7 +77,7 @@ game.Start();
 
 `JollyGame` runs its update loop on a dedicated game thread. WPF controls should remain on the WPF UI thread; use an appropriate thread-safe communication method when the game and WPF interface need to exchange information.
 
-For the complete setup sequence, lifecycle details and working examples, see the [Project Setup and First Game guide](Documentation/docs/SETUP_AND_USING_THE_ENGINE.md).
+For the complete setup sequence, lifecycle details and working examples, see the [Project Setup and First Game guide](Jolly2DEngine/Documentation/docs/SETUP_AND_USING_THE_ENGINE.md).
 
 ## Demos and editor
 
@@ -65,6 +86,49 @@ The repository includes demonstration projects intended to show how the engine's
 An **editor project is also included** as part of the wider Jolly2D tooling. It is still under development and **is not yet complete**; expect missing features and changes as development continues.
 
 These projects are provided as examples and development tools, rather than being presented as finished commercial applications. The engine can also be referenced directly by your own WPF application without using the demos or editor.
+
+### Included demonstration projects
+
+| Project | Purpose |
+|---|---|
+| Jolly3DDemo | Interactive 3D rendering, lighting, camera controls and performance testing |
+| Jolly2DTronCycles | 2D game demonstration |
+| Jolly2DElite | Elite-inspired demonstration |
+| Jolly2DEngineLab | Engine feature experimentation |
+| JollyAmp | Audio application demonstration |
+| JollyDrumMachine | Drum machine demonstration |
+| Jolly2DEditor | Editor tooling under development |
+
+### Jolly3DDemo
+
+The demo runs using the standard engine game loop and offers twelve selectable scenes:
+
+1. Coloured triangle
+2. Textured triangle
+3. Rotating cube
+4. Overlapping cubes
+5. Transparent cubes
+6. Texture addressing
+7. Mixed 2D / 3D
+8. Stress test (up to 10,000 objects)
+9. Lighting / material
+10. Shader effects
+11. Render to texture
+12. Two point lights
+
+| Control | Action |
+|---|---|
+| Right mouse drag | Orbit camera |
+| Middle mouse drag | Pan camera |
+| Left mouse drag | Rotate object |
+| Mouse wheel | Zoom |
+| WASD | Move camera |
+| Q / E | Vertical movement |
+| R | Reset |
+
+Auto rotation is adjustable in degrees per second (default 90). The settings panel exposes rendering states, camera settings, lighting, shader effects and offscreen resolution. Select **Render to texture** and click **Capture offscreen** to save the last rendered offscreen texture as a PNG.
+
+Use Release x64 for representative performance testing. Debug builds may exhibit additional overhead.
 
 ## Technology and requirements
 
@@ -80,22 +144,22 @@ Main package dependencies:
 
 - [Vortice.Direct3D11](https://www.nuget.org/packages/Vortice.Direct3D11) 3.8.1
 - [Vortice.DXGI](https://www.nuget.org/packages/Vortice.DXGI) 3.8.1
-- [NAudio](https://www.nuget.org/packages/NAudio) 3.1.0
+- [NAudio](https://www.nuget.org/packages/NAudio) 3.3.0
 
 The engine project includes the compiled DirectX shader files required by its renderer. Keep these files available when building, packaging or publishing applications that use the engine.
 
 ## Documentation
 
-The developer documentation is in the [`Documentation`](Documentation/README.md) folder.
+The developer documentation is in the [`Jolly2DEngine/Documentation`](Jolly2DEngine/Documentation/README.md) folder.
 
 Recommended starting points:
 
-1. [Project setup and first game](Documentation/docs/SETUP_AND_USING_THE_ENGINE.md) â€” add the engine to a WPF application and get a game running.
-2. [Subsystem guide](Documentation/docs/SUBSYSTEM_GUIDE.md) â€” an overview of the engine systems and how they fit together.
-3. [Tile-map guide](Documentation/docs/TILE_MAP_GUIDE.md) â€” working with tile maps.
-4. [Complete API reference](Documentation/docs/API_REFERENCE.md) â€” public API declarations organised by subsystem.
-5. [API usage reference](Documentation/docs/API_USAGE_REFERENCE.md) â€” methods, constructors and parameters.
-6. [Enums reference](Documentation/docs/ENUMS.md) â€” public enumerations.
+1. [Project setup and first game](Jolly2DEngine/Documentation/docs/SETUP_AND_USING_THE_ENGINE.md) — add the engine to a WPF application and get a game running.
+2. [Subsystem guide](Jolly2DEngine/Documentation/docs/SUBSYSTEM_GUIDE.md) — an overview of the engine systems and how they fit together.
+3. [Tile-map guide](Jolly2DEngine/Documentation/docs/TILE_MAP_GUIDE.md) — working with tile maps.
+4. [Complete API reference](Jolly2DEngine/Documentation/docs/API_REFERENCE.md) — public API declarations organised by subsystem.
+5. [API usage reference](Jolly2DEngine/Documentation/docs/API_USAGE_REFERENCE.md) — methods, constructors and parameters.
+6. [Enums reference](Jolly2DEngine/Documentation/docs/ENUMS.md) — public enumerations.
 
 ## Design goals
 
@@ -110,9 +174,27 @@ The engine is an evolving project. Documentation and examples will be updated as
 
 ## Building
 
-Open `Jolly2DEngine.csproj` in Visual Studio 2026 or a compatible .NET 10 development environment, restore the NuGet packages and build for **x64**.
+Open `JollyDirectXControl.slnx` in Visual Studio 2026 or a compatible .NET 10 development environment, restore the NuGet packages and build for **x64**.
 
-For application integration, follow the [setup guide](Documentation/docs/SETUP_AND_USING_THE_ENGINE.md), which includes the WPF control, renderer initialisation and game lifecycle.
+For application integration, follow the [setup guide](Jolly2DEngine/Documentation/docs/SETUP_AND_USING_THE_ENGINE.md), which includes the WPF control, renderer initialisation and game lifecycle.
+
+## Current status and future development
+
+The 2D/3D engine and finalisation demo have been reported working in Windows by the project developer. The engine remains general-purpose and independent of emulator-specific code.
+
+Current limitations and future enhancements:
+
+- Arbitrary render-pass graphs and multiple independently scheduled passes.
+- Main swap-chain framebuffer capture (current capture is offscreen only).
+- GPU timestamp queries and GPU execution-time profiling.
+- A dedicated custom shader demonstration scene.
+- Continued regression testing, resource lifetime checks and API documentation updates.
+
+Offscreen readback may stall the render thread; it is intended for occasional capture rather than every frame. Transparent sorting is object-level, not per triangle. Existing submission order remains the default unless sorting is enabled.
+
+The next application-level objective is to use the generic GPU rendering facilities in JollyN64Emu, without introducing N64-specific dependencies into the engine.
+
+See [finalisation regression checklist](E8-Finalisation.md) for test coverage targets.
 
 ## License
 

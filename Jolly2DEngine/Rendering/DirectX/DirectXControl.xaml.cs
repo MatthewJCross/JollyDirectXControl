@@ -24,6 +24,10 @@ namespace Jolly2DEngine.Rendering.DirectX
         private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public event Action<double, double>? MouseMoved;
+        public event Action<int, int, int>? PointerDragged;
+        public event Action<int>? PointerWheel;
+        private System.Drawing.Point _previousPointer;
+        private bool _pointerActive;
         public event Action? MouseButtonDown;
         public event Action? MouseButtonUp;
         public event Action<float, float>? RenderSizeChanged;
@@ -92,6 +96,19 @@ namespace Jolly2DEngine.Rendering.DirectX
             _panel.MouseDown += DirectXControl_PanelMouseDown;
             _panel.MouseUp += DirectXControl_PanelMouseUp;
             _panel.Resize += DirectXControl_PanelResize;
+            _panel.MouseDown += (_, e) => { _previousPointer = e.Location; _pointerActive = true; _panel.Capture = true; _panel.Focus(); };
+            _panel.MouseUp += (_, e) => { if (System.Windows.Forms.Control.MouseButtons == System.Windows.Forms.MouseButtons.None) { _pointerActive = false; _panel.Capture = false; } };
+            _panel.MouseCaptureChanged += (_, _) => { if (!_panel.Capture) _pointerActive = false; };
+            _panel.MouseMove += (_, e) => {
+                if (_pointerActive && e.Button != System.Windows.Forms.MouseButtons.None)
+                {
+                    int buttons = ((e.Button & System.Windows.Forms.MouseButtons.Left) != 0 ? 1 : 0) | ((e.Button & System.Windows.Forms.MouseButtons.Right) != 0 ? 2 : 0) | ((e.Button & System.Windows.Forms.MouseButtons.Middle) != 0 ? 4 : 0);
+                    PointerDragged?.Invoke(e.X - _previousPointer.X, e.Y - _previousPointer.Y, buttons);
+                }
+                _previousPointer = e.Location;
+            };
+            _panel.MouseWheel += (_, e) => PointerWheel?.Invoke(e.Delta);
+            _panel.MouseEnter += (_, _) => _panel.Focus();
 
             Host.Child = _panel;
 
@@ -436,6 +453,8 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             _renderer.AddTexture(texture);
         }
+
+        public Task<JollyPixelCapture> CaptureOffscreenAsync() => _renderer?.CaptureOffscreenAsync() ?? Task.FromException<JollyPixelCapture>(new InvalidOperationException("Renderer is not ready."));
 
         internal void SubmitRenderFrame(JollyRenderFrame frame, Jolly2DEngine.Rendering.Camera.Camera2D camera)
         {

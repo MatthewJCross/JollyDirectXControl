@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Jolly2D DirectX 11 2D game engine for .NET 10 WPF.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.2.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+15c6e65ba9c3bc6f0d250810591894aaacf12f47")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.2.0+76b298dd0971a7a1cfffac9c195e329cfe8902a2")]
 [assembly: System.Reflection.AssemblyProductAttribute("Jolly2DEngine")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Jolly2DEngine")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.2.0.0")]

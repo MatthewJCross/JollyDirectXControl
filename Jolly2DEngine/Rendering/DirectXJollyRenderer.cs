@@ -57,6 +57,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             Camera.SetViewport((float)control.ActualWidth, (float)control.ActualHeight);
         }
 
+        public Task<JollyPixelCapture> CaptureOffscreenAsync() => _control.CaptureOffscreenAsync();
+
         public override JollyTexture LoadTexture(string filePath)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(filePath);

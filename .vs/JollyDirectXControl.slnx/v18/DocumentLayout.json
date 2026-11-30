@@ -1,40 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|F:\\JollyProjects\\In Git\\JollyDirectXControl\\Directory.Build.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Directory.Build.targets||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\audio\\jollyaudiomanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\audio\\jollyaudiomanager.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{CC2090FE-5DCB-4A8A-A1DD-9B357D236563}|Demos\\Jolly2DTronCycles\\Jolly2DTronCycles.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\demos\\jolly2dtroncycles\\game\\trongame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CC2090FE-5DCB-4A8A-A1DD-9B357D236563}|Demos\\Jolly2DTronCycles\\Jolly2DTronCycles.csproj|solutionrelative:demos\\jolly2dtroncycles\\game\\trongame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{CC2090FE-5DCB-4A8A-A1DD-9B357D236563}|Demos\\Jolly2DTronCycles\\Jolly2DTronCycles.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\demos\\jolly2dtroncycles\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{CC2090FE-5DCB-4A8A-A1DD-9B357D236563}|Demos\\Jolly2DTronCycles\\Jolly2DTronCycles.csproj|solutionrelative:demos\\jolly2dtroncycles\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\rendering\\directx\\directxcontrol.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\rendering\\directx\\directxcontrol.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\rendering\\directx\\directxrenderer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\rendering\\directx\\directxrenderer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\audio\\jollychorussampleprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\audio\\jollychorussampleprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\audio\\variablespeedsampleprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\audio\\variablespeedsampleprovider.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -42,7 +9,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -51,105 +18,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Directory.Build.targets",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Directory.Build.targets",
-              "RelativeDocumentMoniker": "Directory.Build.targets",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Directory.Build.targets",
-              "RelativeToolTip": "Directory.Build.targets",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
-              "WhenOpened": "2026-11-29T21:24:42.955Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "MainWindow.xaml.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DTronCycles\\MainWindow.xaml.cs",
-              "RelativeDocumentMoniker": "Demos\\Jolly2DTronCycles\\MainWindow.xaml.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DTronCycles\\MainWindow.xaml.cs",
-              "RelativeToolTip": "Demos\\Jolly2DTronCycles\\MainWindow.xaml.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAACcAAAAoAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-28T14:40:45.672Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "DirectXControl.xaml.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "RelativeToolTip": "Jolly2DEngine\\Rendering\\DirectX\\DirectXControl.xaml.cs",
-              "ViewState": "AgIAAIwBAAAAAAAAAAA5wC4BAABRAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-22T18:22:25.319Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "DirectXRenderer.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
-              "RelativeToolTip": "Jolly2DEngine\\Rendering\\DirectX\\DirectXRenderer.cs",
-              "ViewState": "AgIAAMgHAAAAAAAAAAAuwOgHAABaAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-22T18:04:54.123Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "JollyChorusSampleProvider.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
-              "RelativeToolTip": "Jolly2DEngine\\Audio\\JollyChorusSampleProvider.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwBUAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T11:04:58.089Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "VariableSpeedSampleProvider.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
-              "RelativeToolTip": "Jolly2DEngine\\Audio\\VariableSpeedSampleProvider.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAAKAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-12T11:04:28.145Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "JollyAudioManager.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyAudioManager.cs",
-              "RelativeDocumentMoniker": "Jolly2DEngine\\Audio\\JollyAudioManager.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Audio\\JollyAudioManager.cs",
-              "RelativeToolTip": "Jolly2DEngine\\Audio\\JollyAudioManager.cs",
-              "ViewState": "AgIAAA4AAAAAAAAAAAAwwCkAAAARAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-06T18:04:08.176Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "TronGame.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",
-              "RelativeDocumentMoniker": "Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",
-              "RelativeToolTip": "Demos\\Jolly2DTronCycles\\Game\\TronGame.cs",
-              "ViewState": "AgIAAD4AAAAAAAAAAAA1wGMAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-06T17:08:41.254Z",
-              "EditorCaption": ""
             }
           ]
         }

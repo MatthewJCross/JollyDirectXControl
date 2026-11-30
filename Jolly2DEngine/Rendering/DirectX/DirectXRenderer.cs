@@ -1,4 +1,4 @@
-﻿using Jolly2DEngine.Diagnostics;
+using Jolly2DEngine.Diagnostics;
 using Jolly2DEngine.Graphics;
 using Jolly2DEngine.Math;
 using Jolly2DEngine.Rendering.Camera;
@@ -129,7 +129,7 @@ namespace Jolly2DEngine.Rendering.DirectX
         public float Padding1;
     }
 
-    public sealed class DirectXRenderer : IDisposable
+    public sealed partial class DirectXRenderer : IDisposable
     {
         private ID3D11Device? _device;
         private ID3D11DeviceContext? _context;
@@ -1515,6 +1515,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
                     using (JollyProfileScope profile = new(_profileRenderTriangles))
                     {
+                        RenderMeshes(renderFrame);
                         RenderTriangles(renderFrame, camera);
                     }
 
@@ -2104,6 +2105,7 @@ namespace Jolly2DEngine.Rendering.DirectX
                 _context.Flush();
             }
 
+            DisposeMeshes();
             _shaderResourceView?.Dispose();
             _shaderResourceView = null;
 

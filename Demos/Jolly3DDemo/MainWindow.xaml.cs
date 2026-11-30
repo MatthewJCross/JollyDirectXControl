@@ -1,0 +1,197 @@
+using System.Numerics;
+using System.Windows;
+using System.Windows.Threading;
+using Jolly2DEngine.Graphics;
+using Jolly2DEngine.Rendering.DirectX;
+
+namespace Jolly3DDemo
+{
+    public partial class MainWindow : Window
+    {
+        private DirectXJollyRenderer? renderer;
+        private JollyTexture? checker;
+        private JollySprite? overlay;
+        private readonly JollyMesh cube = JollyMesh.CreateCube();
+        private readonly JollyMesh triangle = new([new(new(-1, -1, 0), new(0, 1), new(1, 0, 0, 1)), new(new(1, -1, 0), new(2, 1), new(0, 1, 0, 1)), new(new(0, 1, 0), new(1, -1), new(0, 0, 1, 1))], [0, 1, 2]);
+        private readonly JollyCamera3D camera = new();
+        private sealed class DemoLoop(Action tick) : Jolly2DEngine.Core.JollyGame
+        {
+            protected override void OnUpdate(Jolly2DEngine.Core.JollyGameTime gameTime) => tick();
+        }
+        private DemoLoop? loop;
+        private int drawPending;
+        private readonly Jolly2DEngine.Diagnostics.JollyDiagnostics diagnostics = new();
+
+        private float angle;
+        private float objectYaw, objectPitch;
+        private Vector3 cameraTarget;
+        private Vector3 OrbitDirection => new(MathF.Sin((float)Yaw.Value)*MathF.Cos((float)Pitch.Value), MathF.Sin((float)Pitch.Value), MathF.Cos((float)Yaw.Value)*MathF.Cos((float)Pitch.Value));
+        private void Drag(int dx, int dy, int buttons)
+        {
+            if ((buttons & 2) != 0)
+            {
+                Yaw.Value = Math.IEEERemainder(Yaw.Value - dx * .008, 2 * Math.PI);
+                Pitch.Value = Math.Clamp(Pitch.Value + dy * .008, Pitch.Minimum, Pitch.Maximum);
+            }
+            else if ((buttons & 4) != 0)
+            {
+                var right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, OrbitDirection));
+                var up = Vector3.Cross(OrbitDirection, right);
+                cameraTarget += (-dx * right + dy * up) * (float)(Distance.Value / Math.Max(1, GameView.ActualHeight));
+            }
+            else if ((buttons & 1) != 0)
+            {
+                Rotate.IsChecked = false;
+                objectYaw += dx * .008f;
+                objectPitch += dy * .008f;
+            }
+        }
+        private readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        private double lastTime;
+        private bool closed;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            Loaded += Ready;
+            Closed += (_, _) => { closed = true; (loop as IDisposable)?.Dispose(); };
+            GameView.PointerDragged += Drag;
+            GameView.PointerWheel += delta => Distance.Value = Math.Clamp(Distance.Value * Math.Pow(.85, delta / 120.0), Distance.Minimum, Distance.Maximum);
+        }
+
+        private async void Ready(object sender, RoutedEventArgs e)
+        {
+            await GameView.WaitForReadyAsync();
+            if (closed)
+                return;
+
+            renderer = GameView.CreateJollyRenderer();
+            renderer.ClearColor = System.Windows.Media.Color.FromRgb(16, 24, 32);
+            byte[] pixels = new byte[64 * 64 * 4];
+            for (int y = 0; y < 64; y++)
+            {
+                for (int x = 0; x < 64; x++)
+                {
+                    int i = (y * 64 + x) * 4;
+                    byte c = (byte)(((x / 8 + y / 8) % 2 == 0) ? 230 : 45);
+                    pixels[i] = c;
+                    pixels[i + 1] = c;
+                    pixels[i + 2] = c;
+                    pixels[i + 3] = 255;
+                }
+            }
+
+            checker = renderer.CreateTextureFromBgraPixels(64, 64, pixels);
+            overlay = renderer.CreateSprite(checker);
+            overlay.Position = new Jolly2DEngine.Math.JollyVector2(-100, -100);
+            renderer.Diagnostics = diagnostics;
+            lastTime = clock.Elapsed.TotalSeconds;
+            loop = new DemoLoop(() => {
+                if (System.Threading.Interlocked.Exchange(ref drawPending, 1) != 0) return;
+                Dispatcher.BeginInvoke(DispatcherPriority.Render, new Action(() => {
+                    try { if (!closed) Draw(); }
+                    finally { System.Threading.Volatile.Write(ref drawPending, 0); }
+                }));
+            }) { GameLoopFPS = 60 };
+            loop.Start();
+        }
+
+        private async void Capture_Click(object sender, RoutedEventArgs e)
+        {
+            if (renderer == null) return;
+            try {
+                var capture = await renderer.CaptureOffscreenAsync();
+                var dialog = new Microsoft.Win32.SaveFileDialog { Filter="PNG image|*.png", FileName="offscreen.png" };
+                if (dialog.ShowDialog(this) != true) return;
+                var bgra = capture.RgbaPixels;
+                for (int i=0;i<bgra.Length;i+=4) (bgra[i],bgra[i+2])=(bgra[i+2],bgra[i]);
+                var bitmap = System.Windows.Media.Imaging.BitmapSource.Create(capture.Width,capture.Height,96,96,System.Windows.Media.PixelFormats.Bgra32,null,bgra,capture.Width*4);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                using var stream = System.IO.File.Create(dialog.FileName);
+                encoder.Save(stream);
+            } catch(Exception ex) { System.Windows.MessageBox.Show(this,ex.Message,"Capture"); }
+        }
+
+        private void Reset_Click(object sender, RoutedEventArgs e)
+        {
+            Yaw.Value = 0;
+            Pitch.Value = .3;
+            Distance.Value = 6;
+            angle = objectYaw = objectPitch = 0;
+            cameraTarget = Vector3.Zero;
+        }
+
+        private void Draw()
+        {
+            if (renderer == null)
+                return;
+
+            double now = clock.Elapsed.TotalSeconds;
+            float dt = (float)Math.Clamp(now-lastTime,0,.1); lastTime=now;
+            if (Rotate.IsChecked == true) angle = (angle + dt * (float)Speed.Value * MathF.PI / 180) % (2*MathF.PI);
+
+            
+            var right = Vector3.Normalize(Vector3.Cross(Vector3.UnitY, OrbitDirection));
+            var forward = Vector3.Normalize(new Vector3(-OrbitDirection.X, 0, -OrbitDirection.Z));
+            if (IsActive && !System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.LeftCtrl) && !System.Windows.Input.Keyboard.IsKeyDown(System.Windows.Input.Key.RightCtrl))
+            {
+                var move = Vector3.Zero;
+                bool Down(System.Windows.Input.Key key) => System.Windows.Input.Keyboard.IsKeyDown(key);
+                if (Down(System.Windows.Input.Key.W)) move += forward;
+                if (Down(System.Windows.Input.Key.S)) move -= forward;
+                if (Down(System.Windows.Input.Key.A)) move -= right;
+                if (Down(System.Windows.Input.Key.D)) move += right;
+                if (Down(System.Windows.Input.Key.Q)) move -= Vector3.UnitY;
+                if (Down(System.Windows.Input.Key.E)) move += Vector3.UnitY;
+                if (move.LengthSquared() > 0) cameraTarget += Vector3.Normalize(move) * dt * 3;
+                if (Down(System.Windows.Input.Key.R)) Reset_Click(this, new RoutedEventArgs());
+            }
+            camera.Target = cameraTarget;
+            camera.Position = cameraTarget + OrbitDirection * (float)Distance.Value;
+            camera.OrthographicHeight = (float)Distance.Value * 5 / 6;
+            camera.Orthographic = Ortho.IsChecked == true;
+            var vp = camera.ViewProjection((float)(Math.Max(1, GameView.ActualWidth) / Math.Max(1, GameView.ActualHeight)));
+            int scene = Scene.SelectedIndex;
+            bool alpha = Blend.IsChecked == true || scene == 4;
+            var state = new JollyMeshState(Depth.IsChecked == true, !alpha, alpha, Cull.IsChecked == true, Wire.IsChecked == true, Linear.IsChecked == true, (JollyTextureAddress)Address.SelectedIndex);
+            var draws = new List<JollyMeshDraw>();
+            var offscreen = new List<JollyMeshDraw>();
+            var material = new JollyMaterial(Eye:camera.Position, Ambient:(float)Ambient.Value, Specular:(float)Specular.Value, Effect:(JollyMeshEffect)Effect.SelectedIndex);
+            var rotation = Matrix4x4.CreateRotationY(angle + objectYaw) * Matrix4x4.CreateRotationX(angle * .6f + objectPitch);
+            void Add(JollyMesh mesh, Matrix4x4 world, JollyTexture? tex, Vector4 tint) => draws.Add(new(mesh, world, vp, tex, state, tint));
+            if (scene == 0 || scene == 1 || scene == 5)
+                Add(triangle, Matrix4x4.CreateRotationY(objectYaw) * Matrix4x4.CreateRotationX(objectPitch), scene == 0 ? null : checker, Vector4.One);
+
+            else if (scene == 3 || scene == 4)
+            {
+                Add(cube, rotation * Matrix4x4.CreateTranslation(-.45f, 0, -.6f), checker, new(1, .4f, .4f, alpha ? .55f : 1));
+                Add(cube, rotation * Matrix4x4.CreateTranslation(.45f, 0, .6f), checker, new(.4f, .8f, 1, alpha ? .55f : 1));
+            }
+            else if (scene == 7)
+            {
+                int n = (int)Count.Value;
+                int side = (int)Math.Ceiling(Math.Pow(n, 1.0 / 3));
+                for (int i = 0; i < n; i++)
+                    Add(cube, Matrix4x4.CreateScale(.22f) * rotation * Matrix4x4.CreateTranslation((i % side - (side-1)*.5f) * .5f, (i / side % side - (side-1)*.5f) * .5f, -(i / (side*side)) * .5f), checker, Vector4.One);
+            }
+            else if(scene==8 || scene==9)
+                draws.Add(new(cube,rotation,vp,checker,state,Vector4.One,material));
+            else if(scene==11) {
+                var lit=material with { Diffuse=0, PointLight=new JollyPointLight(new Vector3(2,1,2),new Vector3(1,.1f,.1f),5,(float)PointIntensity.Value), SecondPointLight=new JollyPointLight(new Vector3(-2,1,2),new Vector3(.1f,.4f,1),5,(float)PointIntensity.Value) };
+                draws.Add(new(cube,rotation,vp,checker,state,Vector4.One,lit));
+            }
+            else if(scene==10) {
+                var secondary = new JollyCamera3D { Position = new(2,2,4) };
+                offscreen.Add(new(cube,rotation,secondary.ViewProjection(1),checker,new JollyMeshState(),new Vector4(1,.6f,.3f,1),material with { Eye=secondary.Position, Effect=JollyMeshEffect.None }));
+                draws.Add(new(cube,rotation,vp,null,state,Vector4.One,material with { Lit=false },true));
+            }
+            else
+                Add(cube, rotation, checker, Vector4.One);
+
+            renderer.SubmitFrame(new JollyRenderFrame(scene == 6 && overlay != null ? [overlay] : [], null, null, draws, offscreen, 256 << TargetSize.SelectedIndex, 256 << TargetSize.SelectedIndex, sortTransparentMeshes: true));
+            var stats = diagnostics.GetSnapshot();
+            Stats.Text = $"{GameView.FPS:F0} FPS | {draws.Count} objects | {stats.RenderDrawCallCount} GPU calls | {stats.RenderTimeMilliseconds:F2} ms CPU render";
+        }
+    }
+}
