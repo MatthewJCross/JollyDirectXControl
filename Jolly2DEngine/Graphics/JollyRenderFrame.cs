@@ -7,6 +7,9 @@ namespace Jolly2DEngine.Graphics
         private readonly List<JollyTriangleSnapshot> _triangles;
 
         public IReadOnlyList<JollyTargetPass> TargetPasses { get; }
+        public bool ExecuteTargetPassesOnce { get; init; }
+        // Ordered passes are queued independently of the replaceable presentation frame.
+        public bool QueueTargetPasses { get; init; }
         public bool ClearStencil { get; }
         public bool ClearOffscreenColour { get; }
         public bool ClearOffscreenDepth { get; }

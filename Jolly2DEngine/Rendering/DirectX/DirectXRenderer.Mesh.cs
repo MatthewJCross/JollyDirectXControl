@@ -168,6 +168,7 @@ public sealed partial class DirectXRenderer
             var b = meshBuffers[mesh]; b.VB.Dispose(); b.IB.Dispose(); meshBuffers.Remove(mesh);
         }
     }
+    private JollyRenderFrame? lastExecutedTargetFrame;
     private void RenderMeshes(JollyRenderFrame frame)
     {
         meshFrame++;
@@ -187,7 +188,11 @@ public sealed partial class DirectXRenderer
             if(newTarget || frame.ClearOffscreenColour) _context.ClearRenderTargetView(offscreenTarget!,new Color4(frame.OffscreenClearColour.X,frame.OffscreenClearColour.Y,frame.OffscreenClearColour.Z,frame.OffscreenClearColour.W));
             RenderMeshPass(OrderMeshes(frame.OffscreenMeshes, frame.SortTransparentMeshes),offscreenTarget!,offscreenWidth,offscreenHeight,false,newTarget || frame.ClearOffscreenDepth,clearStencil:newTarget || frame.ClearStencil);
         }
-        foreach(var pass in frame.TargetPasses) RenderNamedTarget(pass);
+        if (!frame.QueueTargetPasses && (!frame.ExecuteTargetPassesOnce || !ReferenceEquals(lastExecutedTargetFrame, frame)))
+        {
+            foreach(var pass in frame.TargetPasses) RenderNamedTarget(pass);
+            lastExecutedTargetFrame = frame;
+        }
         if(frame.Meshes.Count>0) RenderMeshPass(OrderMeshes(frame.Meshes, frame.SortTransparentMeshes),_renderTargetView!,_width,_height,true,clearStencil:frame.ClearStencil);
     }
     // Opt-in: preserve submission order for callers that require exact blending order.

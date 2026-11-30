@@ -1423,7 +1423,16 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             JollyRenderSubmission submission = new(frame, camera);
 
-            Interlocked.Exchange(ref _latestRenderSubmission, submission);
+            if (frame.QueueTargetPasses)
+            {
+                QueueRenderCommand(() =>
+                {
+                    InitMeshes();
+                    foreach (var pass in frame.TargetPasses) RenderNamedTarget(pass);
+                    Interlocked.Exchange(ref _latestRenderSubmission, submission);
+                });
+            }
+            else Interlocked.Exchange(ref _latestRenderSubmission, submission);
         }
 
         public void Clear()
