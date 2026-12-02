@@ -16,7 +16,7 @@
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
 
 		<PackageId>Jolly2DEngine</PackageId>
-		<Version>1.2.0</Version>
+		<Version>2.0.0</Version>
 		<Authors>Jolly2D</Authors>
 		<Description>Jolly2D DirectX 11 2D game engine for .NET 10 WPF.</Description>
 		<PackageTags>game;engine;2d;directx;direct3d;wpf</PackageTags>

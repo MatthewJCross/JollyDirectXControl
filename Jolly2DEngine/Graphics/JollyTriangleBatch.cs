@@ -19,8 +19,7 @@ public sealed class JollyTriangleBatch
     public void Flush()
     {
         if(vertices.Count==0)return;
-        var indices=new uint[vertices.Count]; for(int i=0;i<indices.Length;i++)indices[i]=(uint)i;
-        draws.Add(new JollyMeshDraw(new JollyMesh(vertices,indices,true),Matrix4x4.Identity,transform,texture,state,Material:material));
+        draws.Add(new JollyMeshDraw(JollyMesh.CreateSequentialTriangles(vertices),Matrix4x4.Identity,transform,texture,state,Material:material));
         vertices.Clear();
     }
     public JollyMeshDraw[] Finish() { Flush(); var result=draws.ToArray(); draws.Clear(); return result; }

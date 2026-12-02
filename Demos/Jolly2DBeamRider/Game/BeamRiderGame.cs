@@ -131,7 +131,7 @@ namespace Jolly2DBeamRider.Game
             }
 
             _uiManager = new JollyUIManager();
-            _uiRenderer = new JollyUIRenderer(_uiManager, texture => _renderer.CreateSprite(texture), (r, g, b, a) => _renderer.CreateSolidTexture(r, g, b, a), (text, fontFamily, fontSize, color, bold, italic) => _renderer.CreateTextTexture(text, fontFamily, fontSize, color, bold, italic));
+            _uiRenderer = new JollyUIRenderer(_uiManager, texture => _renderer.CreateSprite(texture), (r, g, b, a) => _renderer.CreateSolidTexture(r, g, b, a), (text, fontFamily, fontSize, color, bold, italic, ultraBold) => _renderer.CreateTextTexture(text, fontFamily, fontSize, color, bold, italic, ultraBold));
             _titleText = new JollyUIText
             {
                 Text = "BEAM RIDER",

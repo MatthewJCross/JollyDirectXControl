@@ -454,6 +454,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             _renderer.AddTexture(texture);
         }
 
+        public JollyFrameSubmissionStatistics FrameSubmissionStatistics => _renderer?.FrameSubmissionStatistics ?? default;
+
         public double GpuMeshMilliseconds => _renderer?.GpuMeshMilliseconds ?? -1;
         public double GpuMeshAverageMilliseconds => _renderer?.GpuMeshAverageMilliseconds ?? -1;
         public double GpuMeshPeakMilliseconds => _renderer?.GpuMeshPeakMilliseconds ?? -1;

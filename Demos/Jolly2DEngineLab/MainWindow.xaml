@@ -1,4 +1,4 @@
-﻿<Window x:Class="Jolly2DEngineLab.MainWindow"
+<Window x:Class="Jolly2DEngineLab.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -69,6 +69,12 @@
 
                     <Separator Margin="0,22,0,18" Background="#414651" />
 
+                    <Button x:Name="LogTestButton" Content="Stress-test logging" Click="LogTestButton_Click" Height="34" />
+                    <TextBlock x:Name="LogTestStatus" TextWrapping="Wrap" Margin="0,8,0,12" />
+                    <TextBlock Text="PERFORMANCE BENCHMARKS" FontWeight="Bold" Margin="0,12,0,8" />
+                    <Button x:Name="BenchmarkButton" Content="Run benchmark suite" Height="34" Click="BenchmarkButton_Click" />
+                    <Button x:Name="CancelBenchmarkButton" Content="Cancel benchmark" Height="30" Margin="0,6,0,0" IsEnabled="False" Click="CancelBenchmarkButton_Click" />
+                    <TextBlock x:Name="BenchmarkStatus" TextWrapping="Wrap" Margin="0,8,0,12" />
                     <!-- Calculated data -->
                     <TextBlock Text="ENGINE DATA" Foreground="#AAB1C0" FontSize="11" FontWeight="Bold" Margin="0,0,0,14" />
                     <Grid>

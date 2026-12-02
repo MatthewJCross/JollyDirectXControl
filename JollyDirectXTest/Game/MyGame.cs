@@ -155,7 +155,7 @@ namespace JollyDirectXTestCtrl
                 _uiManager.UpdateLayout();
             }
 
-            _uiRenderer = new JollyUIRenderer(_uiManager, texture => _renderer.CreateSprite(texture), (red, green, blue, alpha) => _renderer.CreateSolidTexture(red, green, blue, alpha), (text, fontFamily, fontSize, color, bold, italic, ultrabold) => _renderer.CreateTextTexture(text, fontFamily, fontSize, color, bold, italic));
+            _uiRenderer = new JollyUIRenderer(_uiManager, texture => _renderer.CreateSprite(texture), (red, green, blue, alpha) => _renderer.CreateSolidTexture(red, green, blue, alpha), (text, fontFamily, fontSize, color, bold, italic, ultraBold) => _renderer.CreateTextTexture(text, fontFamily, fontSize, color, bold, italic, ultraBold));
 
             JollyUIPanel testPanel = new()
             {

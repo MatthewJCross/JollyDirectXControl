@@ -25,7 +25,8 @@ namespace Jolly2DEngine.Audio
         private bool _disposed;
 
         private WaveOut? _pcmOutput;
-        private BufferedWaveProvider? _pcmBuffer;
+        private JollyPcmStream? _pcmBuffer;
+        public JollyPcmStatistics PcmStatistics => _pcmBuffer?.Statistics ?? default;
         private int _pcmRate;
 
         // Call on the owning audio/UI thread. Input is interleaved signed stereo PCM.
@@ -38,15 +39,13 @@ namespace Jolly2DEngine.Audio
             if (_pcmBuffer == null || _pcmRate != sampleRate)
             {
                 StopPcm();
-                var buffer = new BufferedWaveProvider(new WaveFormat(sampleRate, 16, 2), TimeSpan.FromMilliseconds(200))
-                { DiscardOnBufferOverflow = true, ReadFully = true };
+                var buffer = new JollyPcmStream(sampleRate);
                 var output = new WaveOut();
                 try { output.Init(buffer); output.Volume = GetSfxVolume(); output.Play(); }
                 catch { output.Dispose(); throw; }
                 _pcmBuffer = buffer; _pcmOutput = output; _pcmRate = sampleRate;
             }
-            byte[] bytes = System.Runtime.InteropServices.MemoryMarshal.AsBytes(samples).ToArray();
-            _pcmBuffer.AddSamples(bytes, 0, bytes.Length);
+            _pcmBuffer.Submit(samples);
         }
 
         public void StopPcm()

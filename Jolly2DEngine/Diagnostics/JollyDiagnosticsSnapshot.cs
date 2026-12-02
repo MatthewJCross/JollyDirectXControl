@@ -1,9 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 
 namespace Jolly2DEngine.Diagnostics
 {
     public sealed class JollyDiagnosticsSnapshot
     {
+        public JollyMemoryStatistics Memory { get; init; }
         public double FPS { get; init; }
         public double FrameTimeMilliseconds { get; init; }
         public double UpdateTimeMilliseconds { get; init; }

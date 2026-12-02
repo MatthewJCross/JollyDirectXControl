@@ -1,5 +1,7 @@
 # Jolly2DEngine
 
+**Version 2.0.1 — release candidate**
+
 Jolly2DEngine is a **DirectX 11 2D and 3D engine for .NET 10 Windows applications**, designed to be embedded in WPF projects through a dedicated WPF control.
 
 The aim is to provide a reusable foundation for building 2D and 3D games, visualisations, simulations and multimedia applications without having to build the rendering and supporting systems from scratch for every project.
@@ -97,11 +99,12 @@ These projects are provided as examples and development tools, rather than being
 | Jolly2DEngineLab | Engine feature experimentation |
 | JollyAmp | Audio application demonstration |
 | JollyDrumMachine | Drum machine demonstration |
+| Jolly2DBeamRider | BeamRider-inspired game demonstration |
 | Jolly2DEditor | Editor tooling under development |
 
 ### Jolly3DDemo
 
-The demo runs using the standard engine game loop and offers twelve selectable scenes:
+The demo runs using the standard engine game loop and includes the following foundational scenes (later additions include streaming, named targets and stencil demonstrations):
 
 1. Coloured triangle
 2. Textured triangle
@@ -157,7 +160,7 @@ Recommended starting points:
 1. [Project setup and first game](Jolly2DEngine/Documentation/docs/SETUP_AND_USING_THE_ENGINE.md) — add the engine to a WPF application and get a game running.
 2. [Subsystem guide](Jolly2DEngine/Documentation/docs/SUBSYSTEM_GUIDE.md) — an overview of the engine systems and how they fit together.
 3. [Tile-map guide](Jolly2DEngine/Documentation/docs/TILE_MAP_GUIDE.md) — working with tile maps.
-4. [Complete API reference](Jolly2DEngine/Documentation/docs/API_REFERENCE.md) — public API declarations organised by subsystem.
+4. [Original API reference](Jolly2DEngine/Documentation/docs/API_REFERENCE.md) — public API declarations organised by subsystem.
 5. [API usage reference](Jolly2DEngine/Documentation/docs/API_USAGE_REFERENCE.md) — methods, constructors and parameters.
 6. [Enums reference](Jolly2DEngine/Documentation/docs/ENUMS.md) — public enumerations.
 
@@ -178,41 +181,69 @@ Open `JollyDirectXControl.slnx` in Visual Studio 2026 or a compatible .NET 10 de
 
 For application integration, follow the [setup guide](Jolly2DEngine/Documentation/docs/SETUP_AND_USING_THE_ENGINE.md), which includes the WPF control, renderer initialisation and game lifecycle.
 
-## Current status and future development
+## Engine architecture and performance
 
-The 2D/3D engine and finalisation demo have been reported working in Windows by the project developer. The engine remains general-purpose and independent of emulator-specific code.
+The engine separates WPF UI ownership, game updates, DirectX rendering and audio callbacks. Simulation and presentation rates can be configured independently. Optional submission throttling avoids constructing presentation frames unnecessarily; ordered render-target operations must still be executed in order.
 
-Current limitations and future enhancements:
+- High-resolution game-loop scheduling and frame submission statistics.
+- Immutable frame snapshots, chunked sprite storage, reduced transient allocations and reusable scene collision scratch collections.
+- Dynamic vertex/index streaming, named render targets, stencil configuration, up to four custom shader textures and asynchronous GPU mesh timing queries.
+- Nonblocking polling of offscreen capture requests; CPU readback still has a cost.
+- Adaptive stereo PCM ring buffering with underrun, overflow and latency-target diagnostics.
+- Thread-safe logging with bounded queues, rotation, Drop or Wait overflow policies and a WPF log viewer. Wait can block producers; use Drop on latency-sensitive threads.
+- Combined engine, rendering, audio, memory and logging diagnostics.
+- SafeHandle-based native buffers and library access, including long-lived buffer leases for C++ interoperability. Callers coordinate access and must keep leases and modules alive until native users stop.
+- Optional single-producer/single-consumer triple-buffer exchange. This is not yet integrated into DirectX frame ownership.
 
-- Arbitrary render-pass graphs and multiple independently scheduled passes.
-- Main swap-chain framebuffer capture (current capture is offscreen only).
-- GPU timestamp queries and GPU execution-time profiling.
-- A dedicated custom shader demonstration scene.
-- Continued regression testing, resource lifetime checks and API documentation updates.
+The engine remains independent of emulator-specific code. Applications can reference the project, package or separately built DLL; when using a DLL reference, deploy the compiled shaders and required runtime dependencies as well. No C++ compiler is needed for the engine itself.
 
-Offscreen readback may stall the render thread; it is intended for occasional capture rather than every frame. Transparent sorting is object-level, not per triangle. Existing submission order remains the default unless sorting is enabled.
+## Measured performance
 
-The next application-level objective is to use the generic GPU rendering facilities in JollyN64Emu, without introducing N64-specific dependencies into the engine.
+Windows Release x64 baseline, version 2.0.0, five-second samples, 60 updates/s and 120 target presents/s. Allocation figures are process-wide decimal MB.
 
-See [finalisation regression checklist](E8-Finalisation.md) for test coverage targets.
+| Workload | Updates/s | Presents/s | Allocated MB | Gen2 collections |
+|---|---:|---:|---:|---:|
+| Animation | 60.00 | 120.00 | 2.073 | 0 |
+| 1,000 sprites | 59.99 | 119.99 | 0.296 | 0 |
+| 400 cubes | 60.19 | 119.98 | 0.114 | 0 |
 
-## License
+The sprite workload allocated approximately 99.86% less than the earlier 1.9.2 run (210.5 MB). The 2.0.0 logging Wait benchmark wrote all 100,000 messages without queue drops, and offline PCM testing recorded zero underruns. These are specific benchmark results, not guarantees for all applications. Uncapped workloads still incur substantial allocations. The latest supplied report also identifies itself as 2.0.0; 2.0.1 performance is not yet verified.
 
-Add the repository's chosen licence here before publishing or redistributing the project. No licence terms are implied by this README.
+Run the EngineLab benchmark suite in Release x64. Reports and stress logs are saved under the executable's `Benchmarks` and `Logs` directories. See [benchmark results](Documentation/BenchmarkResults.md) and [performance guidance](Documentation/Performance.md).
 
-### Dynamic geometry (E9 development)
-Transient meshes now use reusable, geometrically growing dynamic vertex/index buffers with WriteDiscard uploads. Persistent meshes retain their existing cache. Offscreen passes may preserve colour and depth independently using the optional JollyRenderFrame clear flags; new targets always clear. The default clear colour and behaviour are unchanged. Extended depth comparisons are available. This is a source-only checkpoint: Windows build, stress tests, multiple render targets, multiple texture bindings, custom blend/stencil states and nonblocking readback remain outstanding.
+## Extended developer resources
 
-### E9 GPU streaming extension
-`JollyMeshState.BlendMode` selects default/opaque/alpha/additive/premultiplied/multiply blending. `JollyMeshDraw.SecondTexture` binds an optional second texture to custom pixel shaders at t1 (same sampler settings at s1). The 3D demo includes dynamic triangle streaming, blend modes and persistent offscreen colour/depth scenes. Existing defaults remain unchanged. GPU timestamps, nonblocking staging readback, stencil configuration and multiple persistent targets are not yet implemented. Windows build and GPU regression tests are required.
+| Guide | Description |
+|---|---|
+| [Quick start](Documentation/QuickStart.md) | Application integration |
+| [Architecture](Documentation/Architecture.md) | Engine design and subsystem responsibilities |
+| [Threading](Documentation/Threading.md) | Thread ownership and synchronisation |
+| [Native interoperability](Documentation/NativeInterop.md) | Native memory and library lifetimes |
+| [API additions](Documentation/API-Reference.md) | Recent API changes |
+| [Migration](Documentation/MigrationGuide.md) | Updating existing applications |
+| [Troubleshooting](Documentation/Troubleshooting.md) | Common integration issues |
+| [Regression](Documentation/Regression.md) | Validation checklist |
+| [Developer resources](Documentation/README.md) | Documentation index |
 
-### E9 final development checkpoint
+The expanded comprehensive developer manual is available separately in Word and PDF format. Historical API documentation is retained and may not describe every current declaration.
 
-Dynamic streaming uses reusable vertex/index buffers. The demo permits up to 100,000 animated triangles (static cube stress remains capped at 10,000). CPU geometry build time is reported separately from renderer CPU time; neither is a GPU timestamp. Batches split at 65,532 vertices. Custom mesh shaders can bind four textures at t0–t3 and corresponding samplers at s0–s3. Offscreen capture now queues up to three staging copies and polls with a nonblocking map on the render thread; requests time out after five seconds and pending requests are cancelled at shutdown. CPU pixel copying still has a cost. Capture API compatibility and Windows runtime behaviour require testing.
+## Advanced GPU rendering and streaming
 
-Remaining: GPU timestamp queries, full stencil configuration, multiple independent persistent render targets and Windows regression validation. Existing single persistent offscreen target is retained.
+### Dynamic geometry
 
-### E9.12–E9.14: named targets, stencil and GPU timing
+Transient meshes use reusable, geometrically growing dynamic vertex/index buffers with WriteDiscard uploads. Persistent meshes retain their existing cache. Offscreen passes may preserve colour and depth independently using optional JollyRenderFrame clear flags; new targets always clear. Extended depth comparisons are available.
+
+### Blend modes and custom shaders
+
+`JollyMeshState.BlendMode` selects default, opaque, alpha, additive, premultiplied or multiply blending. `JollyMeshDraw.SecondTexture` binds an optional second texture. Custom mesh shaders can bind four textures at t0–t3 and corresponding samplers at s0–s3. Existing defaults remain unchanged.
+
+The 3D demo includes dynamic triangle streaming, blend modes and persistent offscreen colour/depth scenes. It permits up to 100,000 animated triangles (static cube stress remains capped at 10,000). Batches split at 65,532 vertices. CPU geometry build time is reported separately from renderer CPU time; neither is a GPU timestamp.
+
+### Offscreen capture
+
+Offscreen capture queues up to three staging copies and polls with a nonblocking map on the render thread. Requests time out after five seconds and pending requests are cancelled at shutdown. CPU pixel copying still has a cost; capture is intended for occasional use rather than every frame. Transparent sorting is object-level, not per triangle, and submission order remains the default unless sorting is enabled.
+
+### Named targets, stencil and GPU timing
 
 `JollyRenderFrame(targetPasses: ...)` accepts ordered `JollyTargetPass` objects. Each name owns an independent RGBA8 colour and D24S8 depth/stencil surface, recreated on size changes. Set clear flags false to preserve contents. `JollyMeshDraw(SampleTarget: "name")` samples a previously rendered target in slot 0; sampling the active target is skipped. `CaptureOffscreenAsync("name")` captures that target; `ReleaseTarget(name)` queues disposal on the render thread. Release unused names explicitly.
 
@@ -221,3 +252,52 @@ Remaining: GPU timestamp queries, full stencil configuration, multiple independe
 GPU mesh timing uses four asynchronous timestamp/disjoint query sets, polls without flushing and drops samples if all slots are busy. Last/EMA/peak milliseconds are exposed on DirectXJollyRenderer; -1 means no valid sample yet. Measures mesh passes, not Present, CPU geometry generation or isolated uploads.
 
 Jolly3DDemo adds Multiple render targets, Stencil masking and GPU benchmark (static/instanced/streamed). Test in Release x64; compare identical counts and camera settings, noting static mode disables instancing via an unlit material. Windows compilation and GPU validation are required.
+
+## Asynchronous logging
+
+`Jolly2DEngine.Diagnostics.JollyLogger` works without a DirectX device. Create one instance per output path and optionally register it as the global logger:
+
+```csharp
+await using var logger = new JollyLogger(new JollyLogOptions("logs/application.log"));
+JollyLogger.SetCurrent(logger);
+JollyLogger.Information("Engine", "Started");
+logger.SetCategoryLevel("CPU", JollyLogLevel.Warning);
+```
+
+Use `IsEnabled` before constructing expensive messages. With the default Drop policy, `TryLog` does not wait for queue space; full queues reject messages (including critical messages) and count drops. The optional Wait policy blocks producers until queue space is available. `GetSnapshot` reports accepted, dropped, written and last writer error; written means submitted to the stream, not guaranteed durable on disk. `GetRecent` provides a bounded snapshot for a polling UI. `LogDiagnostics` accepts an existing engine diagnostics snapshot. Await `DisposeAsync` at normal application shutdown to drain and flush. Do not dispose from a real-time thread. Use a unique file per logger/process. Rotation keeps numbered archives; a single oversized message can exceed the configured limit. Disk errors stop the writer and are exposed in the snapshot. The WPF `JollyLogViewer` can display recent messages; its filter does not change the logger threshold.
+
+EngineLab's **Stress-test logging** button submits 100,000 messages from four workers and reports accepted/written/dropped counts. The standalone stress test uses Wait mode; the benchmark suite also tests burst and paced Drop mode. Logs are stored under the executable’s `Logs` directory.
+
+## PCM streaming and audio diagnostics
+
+Replaces the allocating PCM submission path with a reusable stereo short ring and an NAudio float sample provider. Existing WaveOut and public submission API retained. Capacity 400 ms, initial priming target 100 ms, adaptive target up to 250 ms after underruns; decreases after 200 successful reads. New PcmStatistics exposes per-stream counters in stereo frames. Overflow drops incoming tail; underruns zero-fill and re-prime. PlayedFrames counts samples delivered to NAudio, not physical playback. Initial priming silence is not counted as underruns. Statistics reset on stop/rate change. Short lock protects producer/consumer; not lock-free. Device lifecycle and volume changes still require owning thread. Music/SFX unchanged. Windows build and runtime tests not performed (SDK unavailable).
+
+## Native interoperability
+
+`Jolly2DEngine.Interop.JollyNativeBuffer<T>` provides zero-initialised unmanaged storage with scoped pointer access. `JollyNativeLibrary` loads an explicitly located module and protects its lifetime during synchronous export calls. Both use SafeHandle. Neither synchronises buffer contents: callers must coordinate readers and writers. Do not retain pointers or delegates outside callbacks, or use asynchronous callbacks. For native code retaining pointers across calls, use `AcquireLease` on the buffer and keep the lease strongly referenced until native users have stopped. Dispose the lease only afterwards; keep the DLL loaded for the entire native execution lifetime. Use fixed-width blittable types and matching C ABI declarations; unmanaged C# types are not automatically ABI compatible. This is in-process sharing, not interprocess shared memory.
+
+The optional standalone test is under Tests/NativeInterop. Run `dotnet run --project Tests/NativeInterop` for managed checks. In an x64 Visual Studio developer prompt, build the sample DLL with `cl /LD /EHsc Tests\NativeInterop\native.cpp /Fe:jollyinterop.dll` and pass its absolute path after `--` to the test command. No C++ compiler is required to build the engine itself. Version 2.0.1 adds an optional actual DLL call benchmark and concurrent exchange tests. Windows execution of these tests remains to be verified.
+
+## Frame submission and thread ownership
+
+EngineLab forwards RenderFPS to the DirectX control. The optional SubmissionFPS gate limits frame construction independently of game logic. Call TryBeginFrame before constructing a replaceable presentation frame, never before required simulation or ordered target passes. Zero disables the gate. Static immutable frames can be submitted repeatedly if their referenced resources remain valid. Ordered sprite lists use small snapshot chunks to avoid large contiguous allocations; unordered lists retain stable sorting. Windows timer resolution requests are balanced around sleeps. Actual timing and CPU cost require measurement.
+
+JollyTripleBuffer<T> is an opt-in latest-value exchange for one producer and one consumer. Allocate three distinct reusable objects; Publish fills the writer slot and TryConsume reads the newest published slot. Callbacks are synchronous, must not retain references or reenter the exchange; the reader must not mutate data. Intermediate values can be overwritten. This primitive is not wired into DirectX frame ownership; existing immutable frame submission remains the default. GPU resource lifetimes still belong to callers.
+
+See [frame submission diagnostics](UPDATE-1.5.0.md), [timing changes](UPDATE-1.4.0.md), [allocation optimisation](UPDATE-1.8.0.md) and [performance changes](UPDATE-1.9.3.md).
+
+## Release candidate improvements
+
+Reuses scene collision and trigger scratch collections, adds process CPU measurements to EngineLab, adds concurrent exchange and optional actual DLL call benchmark to NativeInterop tests, enables XML documentation, updates setup guide and adds developer documentation. Existing APIs retained. Windows compilation, runtime regression, allocation measurements and GPU lifecycle audit remain pending. Triple buffer remains opt-in, not integrated into renderer.
+
+See [benchmark instructions](UPDATE-1.9.0.md) and [output directory changes](UPDATE-1.9.2.md).
+
+## Current status and future development
+
+Version 2.0.1 is a release candidate. Windows compilation and full demo regression for this exact revision, GPU resource lifetime auditing, actual C++ DLL benchmark measurements and physical audio validation remain outstanding. Triple-buffer integration into the renderer and further allocation reduction are future work. The editor and demos remain development examples. Arbitrary render-pass graphs, main swap-chain framebuffer capture and a dedicated custom shader demonstration remain future enhancements; existing named passes, offscreen capture and mesh GPU timing are already implemented.
+
+See [changelog](CHANGELOG.md), [2.0.0 release notes](UPDATE-2.0.0.md) and [2.0.1 release notes](UPDATE-2.0.1.md).
+
+## License
+
+No licence terms are implied by this README. Confirm the repository licence before redistribution.

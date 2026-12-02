@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 namespace Jolly2DEngine.Diagnostics
 {
@@ -193,6 +193,7 @@ namespace Jolly2DEngine.Diagnostics
             {
                 return new JollyDiagnosticsSnapshot
                 {
+                    Memory = JollyMemoryStatistics.Capture(),
                     FPS = _fps,
                     FrameTimeMilliseconds = _frameTimeMilliseconds,
                     UpdateTimeMilliseconds = _updateTimeMilliseconds,

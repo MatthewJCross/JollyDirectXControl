@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 
 namespace Jolly2DEngine.Diagnostics
@@ -26,6 +26,17 @@ namespace Jolly2DEngine.Diagnostics
             builder.Append("Render: ");
             builder.Append(snapshot.RenderTimeMilliseconds.ToString("0.00", CultureInfo.InvariantCulture));
             builder.AppendLine(" ms");
+
+            builder.Append("Managed memory: ");
+            builder.AppendLine(FormatBytes(snapshot.Memory.ManagedBytes));
+            builder.Append("Allocated since process start: ");
+            builder.AppendLine(FormatBytes(snapshot.Memory.AllocatedBytes));
+            builder.Append("GC collections (0/1/2): ");
+            builder.Append(snapshot.Memory.Gen0Collections);
+            builder.Append('/');
+            builder.Append(snapshot.Memory.Gen1Collections);
+            builder.Append('/');
+            builder.AppendLine(snapshot.Memory.Gen2Collections.ToString(CultureInfo.InvariantCulture));
 
             builder.Append("Entities: ");
             builder.Append(snapshot.EntityCount);

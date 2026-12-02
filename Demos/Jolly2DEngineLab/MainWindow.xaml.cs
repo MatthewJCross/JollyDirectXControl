@@ -1,6 +1,10 @@
-﻿using Jolly2DEngineLab.Animation;
+using Jolly2DEngineLab.Animation;
 using System;
 using System.Windows;
+using Jolly2DEngine.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Jolly2DEngineLab
 {
@@ -46,8 +50,39 @@ namespace Jolly2DEngineLab
             _engineAnimation.Start();
         }
 
+        private async void LogTestButton_Click(object sender, RoutedEventArgs e)
+        {
+            LogTestButton.IsEnabled = false;
+            try
+            {
+                string path = Path.Combine(AppContext.BaseDirectory, "Logs", $"stress-{Guid.NewGuid():N}.log");
+                var logger = new JollyLogger(new JollyLogOptions(path, MaxFileBytes: 32 * 1024 * 1024) { OverflowPolicy = JollyLogOverflowPolicy.Wait });
+                await using (logger)
+                {
+                    await Task.WhenAll(System.Linq.Enumerable.Range(0, 4).Select(worker => Task.Run(() =>
+                    {
+                        for (int i = 0; i < 25000; i++)
+                        {
+                            logger.TryLog(JollyLogLevel.Information, $"Worker{worker}", $"Message {i}");
+                        }
+                    })));
+                }
+                var stats = logger.GetSnapshot();
+                LogTestStatus.Text = $"Accepted: {stats.Accepted:N0}\nWritten: {stats.Written:N0}\nDropped: {stats.Dropped:N0}\n{stats.LastError ?? path}";
+            }
+            catch (Exception exception)
+            {
+                LogTestStatus.Text = exception.Message;
+            }
+            finally
+            {
+                LogTestButton.IsEnabled = true;
+            }
+        }
+
         private void MainWindow_Closed(object? sender, EventArgs e)
         {
+            _benchmarkCancellation?.Cancel();
             if (_engineAnimation == null)
             {
                 return;

@@ -20,9 +20,33 @@ public sealed class JollyMesh
     public JollyMesh(IEnumerable<JollyVertex3D> vertices, IEnumerable<uint> indices, bool transient = false)
     {
         Transient = transient;
-        Vertices = vertices.ToArray(); Indices = indices.ToArray();
+        Vertices = vertices.ToArray();
+        Indices = indices.ToArray();
         if (Vertices.Length == 0 || Indices.Length == 0 || Indices.Length % 3 != 0 || Indices.Any(i => i >= Vertices.Length)) throw new ArgumentException("Invalid triangle mesh.");
     }
+    internal static JollyMesh CreateSequentialTriangles(List<JollyVertex3D> vertices)
+    {
+        var indices = new uint[vertices.Count];
+        for (int i = 0; i < indices.Length; i++)
+        {
+            indices[i] = (uint)i;
+        }
+
+        return new JollyMesh(vertices.ToArray(), indices);
+    }
+
+    private JollyMesh(JollyVertex3D[] ownedVertices, uint[] ownedIndices)
+    {
+        if (ownedVertices.Length == 0 || ownedVertices.Length % 3 != 0 || ownedVertices.Length != ownedIndices.Length)
+        {
+            throw new ArgumentException("Invalid sequential triangle mesh.");
+        }
+
+        Transient = true;
+        Vertices = ownedVertices;
+        Indices = ownedIndices;
+    }
+
     public static JollyMesh CreateCube(float size = 1)
     {
         var v = new List<JollyVertex3D>(); var ix = new List<uint>();

@@ -191,6 +191,38 @@ namespace Jolly2DEngine.Rendering.DirectX
         private readonly List<DirectXTexture> _textures = [];
 
         private JollyRenderSubmission? _latestRenderSubmission;
+        private long _submissionSequence;
+        private long _staleSubmissions;
+        private long _lastPresentedSequence;
+        private long _uniquePresentedFrames;
+        private long _repeatedPresentedFrames;
+        private double _lastSubmissionLatencyMs;
+
+        public JollyFrameSubmissionStatistics FrameSubmissionStatistics => new(
+            Interlocked.Read(ref _submissionSequence),
+            Interlocked.Read(ref _staleSubmissions),
+            Interlocked.Read(ref _uniquePresentedFrames),
+            Interlocked.Read(ref _repeatedPresentedFrames),
+            Interlocked.Read(ref _lastPresentedSequence),
+            Volatile.Read(ref _lastSubmissionLatencyMs));
+
+        private void PublishSubmission(JollyRenderSubmission submission)
+        {
+            while (true)
+            {
+                JollyRenderSubmission? previous = Volatile.Read(ref _latestRenderSubmission);
+                if (previous != null && previous.Sequence >= submission.Sequence)
+                {
+                    Interlocked.Increment(ref _staleSubmissions);
+                    return;
+                }
+
+                if (ReferenceEquals(Interlocked.CompareExchange(ref _latestRenderSubmission, submission, previous), previous))
+                {
+                    return;
+                }
+            }
+        }
 
         private JollyProfile? _profileRenderSetup;
         private JollyProfile? _profileRenderClear;
@@ -266,7 +298,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             get => _maxFps;
             set
             {
-                double newValue = System.Math.Max(0.0, value);
+                double newValue = double.IsFinite(value) ? System.Math.Clamp(value, 0.0, 100000.0) : 0.0;
                 if (_renderThreadRunning && !IsRenderThread)
                 {
                     QueueRenderCommand(() =>
@@ -532,33 +564,12 @@ namespace Jolly2DEngine.Rendering.DirectX
                 return;
             }
 
-            double frameSeconds = 1.0 / _maxFps;
-            long frameTicks = System.Math.Max(1, (long)(frameSeconds * Stopwatch.Frequency));
-            long now = Stopwatch.GetTimestamp();
-
-            if (_nextFrameTimestamp < now)
+            long frameTicks = System.Math.Max(1, (long)System.Math.Min(Stopwatch.Frequency / _maxFps, Stopwatch.Frequency * 86400.0));
+            while (_renderThreadRunning && Stopwatch.GetTimestamp() < _nextFrameTimestamp)
             {
-                _nextFrameTimestamp = now;
+                Jolly2DEngine.Core.JollyDeadlineWait.SleepUntil(_nextFrameTimestamp, 1.0);
             }
-
-            long remaining = _nextFrameTimestamp - now;
-
-            if (remaining > 0)
-            {
-                int milliseconds = (int)(remaining * 1000L / Stopwatch.Frequency);
-
-                if (milliseconds > 1)
-                {
-                    Thread.Sleep(milliseconds - 1);
-                }
-
-                while (Stopwatch.GetTimestamp() < _nextFrameTimestamp)
-                {
-                    Thread.SpinWait(10);
-                }
-            }
-
-            _nextFrameTimestamp += frameTicks;
+            _nextFrameTimestamp = Stopwatch.GetTimestamp() + frameTicks;
         }
 
         private void ProcessRenderCommands()
@@ -1421,7 +1432,11 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             camera.SetViewport(_width, _height);
 
-            JollyRenderSubmission submission = new(frame, camera);
+            JollyRenderSubmission submission = new(frame, camera)
+            {
+                Sequence = Interlocked.Increment(ref _submissionSequence),
+                SubmittedTimestamp = Stopwatch.GetTimestamp()
+            };
 
             if (frame.QueueTargetPasses)
             {
@@ -1429,10 +1444,10 @@ namespace Jolly2DEngine.Rendering.DirectX
                 {
                     InitMeshes();
                     foreach (var pass in frame.TargetPasses) RenderNamedTarget(pass);
-                    Interlocked.Exchange(ref _latestRenderSubmission, submission);
+                    PublishSubmission(submission);
                 });
             }
-            else Interlocked.Exchange(ref _latestRenderSubmission, submission);
+            else PublishSubmission(submission);
         }
 
         public void Clear()
@@ -1548,6 +1563,19 @@ namespace Jolly2DEngine.Rendering.DirectX
                 {
                     PresentFlags presentFlags = !VSync && _tearingSupported ? PresentFlags.AllowTearing : PresentFlags.None;
                     _swapChain.Present(VSync ? 1u : 0u, presentFlags);
+                    if (submission != null)
+                    {
+                        if (Interlocked.Read(ref _lastPresentedSequence) != submission.Sequence)
+                        {
+                            Interlocked.Exchange(ref _lastPresentedSequence, submission.Sequence);
+                            Interlocked.Increment(ref _uniquePresentedFrames);
+                            Volatile.Write(ref _lastSubmissionLatencyMs, Stopwatch.GetElapsedTime(submission.SubmittedTimestamp).TotalMilliseconds);
+                        }
+                        else
+                        {
+                            Interlocked.Increment(ref _repeatedPresentedFrames);
+                        }
+                    }
                 }
             }
             finally
@@ -1852,7 +1880,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             using (JollyProfileScope profile = new(_profileSpritePrepare))
             {
-                foreach (JollySpriteSnapshot sprite in frame.Sprites.OrderBy(sprite => sprite.Layer))
+                foreach (JollySpriteSnapshot sprite in frame.Sprites)
                 {
                     if (!sprite.Visible)
                     {
@@ -1960,13 +1988,13 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             Vector2 center = new(sprite.X, sprite.Y);
 
-            Vector2[] corners =
-            [
+            Span<Vector2> corners = stackalloc Vector2[4]
+            {
                 new(-halfWidth, -halfHeight),
                 new(halfWidth, -halfHeight),
                 new(halfWidth, halfHeight),
                 new(-halfWidth, halfHeight)
-            ];
+            };
 
             Matrix3x2 spriteRotation = Matrix3x2.CreateRotation(sprite.Rotation * DegreesToRadians);
             Matrix3x2 cameraRotation = Matrix3x2.CreateRotation(-camera.Rotation);

@@ -1,8 +1,13 @@
-# Jolly2DEngine 1.2.0 Documentation
+# Jolly2DEngine 2.0.1 Documentation
 
-Jolly2DEngine is a .NET 10 Windows/WPF 2D game engine using DirectX 11 for rendering and NAudio for audio.
+Jolly2DEngine is a .NET 10 Windows/WPF 2D and 3D game engine using DirectX 11 for rendering and NAudio for audio. It supports games, graphical desktop applications and emulator front ends.
 
 This documentation is intended to be the **developer manual and API reference**, not just a project description.
+
+## Developer manual
+
+- **[Comprehensive Developer Manual (PDF)](Jolly2DEngine_2_0_1_Comprehensive_Manual.pdf)** — 131-page reference covering architecture, starter projects, subsystem usage, examples and API declarations.
+- **[Comprehensive Developer Manual (Word)](Jolly2DEngine_2_0_1_Comprehensive_Manual.docx)** — editable edition of the same manual.
 
 ## Start here
 
@@ -11,9 +16,9 @@ This documentation is intended to be the **developer manual and API reference**,
 3. **[Graphics and Rendering guide](docs/GRAPHICS_AND_RENDERING_GUIDE.md)** — sprites, composition, transparency, text, triangles, textures, TV static, camera and DirectX rendering.
 4. **[Audio subsystem guide](docs/AUDIO_SUBSYSTEM_GUIDE.md)** — configure playback, equaliser bands, audio effects, Fourier analysis, spectrum data and beat detection.
 5. **[Tile-map guide](docs/TILE_MAP_GUIDE.md)** — create tile grids, assign an atlas, render visible tiles, configure collision, animation, hazards and conveyors.
-6. **[Complete public API reference](docs/API_REFERENCE.md)** — every public declaration from the supplied source, grouped by source file.
-7. **[API usage and parameter reference](docs/API_USAGE_REFERENCE.md)** — every public method/constructor with a parameter-by-parameter explanation and return description.
-8. **[Enumeration reference](docs/ENUMS.md)** — every public enum and its values.
+6. **[Complete public API reference](docs/API_REFERENCE.md)** — original public declaration inventory, grouped by source file.
+7. **[API usage and parameter reference](docs/API_USAGE_REFERENCE.md)** — historical method and constructor reference with parameter and return descriptions.
+8. **[Enumeration reference](docs/ENUMS.md)** — original enumeration inventory and values.
 
 ## API documentation by subsystem
 
@@ -32,40 +37,75 @@ This documentation is intended to be the **developer manual and API reference**,
 - `docs/api/Diagnostics_*.md` — profiling and diagnostics
 - `docs/api/World_*.md` — tile maps
 
-Each API page contains the declarations exactly as implemented by the engine source, while the setup and subsystem guides explain what the parameters are for and how the APIs fit together.
+The original API pages describe the 1.2.0 API. Consult the comprehensive manual’s current source declaration index and the engine source for additions and changes through 2.0.1. The historical descriptions have not all been revalidated.
 
 ## Engine architecture
 
 ```text
-                    WPF Application
-                          |
-                    DirectXControl
-                          |
-                    DirectXRenderer
-                          |
-                 DirectXJollyRenderer
-                          |
-        +-----------------+-----------------+
-        |                 |                 |
-     Camera2D        JollyRenderer      DirectX 11
-        |                 |
-        +---------- JollyRenderFrame
-                          |
-                 JollySprite / Lines
+WPF application / UI thread
+    +-- DirectXControl (host)
+    +-- JollyLogViewer (optional)
+    |
+    +-- JollyGame / dedicated game thread
+           +-- JollyGameTime / input
+           +-- JollySceneManager
+           |      +-- JollyScene
+           |             +-- JollyGameObject / physics / colliders
+           +-- Assets / UI / particles / save / networking
+           +-- JollyRenderFrame (immutable snapshot)
+                    |
+                    v
+              DirectXJollyRenderer
+                    |
+              DirectXRenderer / render thread
+                    +-- Camera / textures / sprites / meshes
+                    +-- DirectX 11 / presentation
 
- JollyGame
-    |
-    +-- JollySceneManager
-    |      +-- JollyScene
-    |             +-- JollyGameObject
-    |                    +-- JollySpriteObject
-    |                    +-- Physics / Collider
-    |
-    +-- JollyInput
-    +-- JollyGameTime
-    +-- JollyDiagnostics
-    +-- Audio / Assets / Save / Networking / UI / Particles
+Audio manager --> PCM buffer --> NAudio playback callback
+Native interop --> unmanaged buffers / leases / native libraries
+Logging --> bounded queue --> background file writer
+Diagnostics --> engine / renderer / audio / logger snapshots
 ```
+
+## Current engine features
+
+| Area | Capabilities |
+| --- | --- |
+| Timing | High-resolution scheduling, independent update, submission and presentation rates |
+| Graphics | Sprites, text, primitives, meshes, render targets, camera and tile maps |
+| Frame submission | Immutable snapshots, cached frames, submission throttling and presentation statistics |
+| Audio | Music, effects, analysis and adaptive stereo PCM streaming |
+| Logging | Asynchronous file logging, rotation, Drop/Wait overflow policies and WPF log viewer |
+| Native interoperability | Scoped native buffer access, persistent leases and native library exports |
+| Threading | Optional single-producer/single-consumer triple-buffer exchange |
+| Diagnostics | Engine health snapshots, memory and GC statistics, CPU and timing benchmarks |
+
+## Extended guides
+
+These links refer to the repository-level documentation directory:
+
+- [Quick start](../../Documentation/QuickStart.md)
+- [Architecture](../../Documentation/Architecture.md)
+- [Threading and ownership](../../Documentation/Threading.md)
+- [Native interoperability](../../Documentation/NativeInterop.md)
+- [Performance](../../Documentation/Performance.md)
+- [Benchmark results](../../Documentation/BenchmarkResults.md)
+- [API additions](../../Documentation/API-Reference.md)
+- [Migration](../../Documentation/MigrationGuide.md)
+- [Troubleshooting](../../Documentation/Troubleshooting.md)
+- [Regression testing](../../Documentation/Regression.md)
+
+## Example applications
+
+| Demo | Focus |
+| --- | --- |
+| [Jolly2DEngineLab](../../Demos/Jolly2DEngineLab/) | Engine experiments and benchmark suite |
+| [Jolly2DBeamRider](../../Demos/Jolly2DBeamRider/) | Arcade gameplay |
+| [Jolly2DElite](../../Demos/Jolly2DElite/) | Space-game rendering |
+| [Jolly2DTronCycles](../../Demos/Jolly2DTronCycles/) | Light-cycle gameplay |
+| [Jolly3DDemo](../../Demos/Jolly3DDemo/) | 3D graphics |
+| [JollyAmp](../../Demos/JollyAmp/) | Audio playback and visualisation |
+| [JollyDrumMachine](../../Demos/JollyDrumMachine/) | Audio sequencing |
 
 ## Important implementation facts
 
@@ -88,6 +128,21 @@ Unless a specific type says otherwise:
 - Sprite opacity is clamped to `0..1`.
 - Boolean input methods named `Is...Down` represent held state; `Is...Pressed` and `Is...Released` represent frame transitions.
 
+## Threading and resource ownership
+
+- Keep simulation updates independent of optional presentation submissions. Use `TryBeginFrame` before building replaceable frames, not before required simulation or ordered render-target work.
+- Reuse immutable render frames only while referenced resources remain valid.
+- Marshal WPF UI changes to the dispatcher. Do not access UI controls directly from game or audio threads.
+- Keep native leases and libraries alive until native workers stop. Synchronise shared memory contents separately.
+- The triple-buffer exchange is opt-in; it is not integrated into the DirectX frame pipeline.
+- Choose Drop logging for nonblocking producers or Wait when backpressure is acceptable.
+
+## Performance and validation
+
+Run Jolly2DEngineLab in Release x64. Reports are written to `Benchmarks/` and logs to `Logs/` beneath the executable directory. Compare like-for-like workloads, distinguishing cached and rebuilt frames. Inspect update and presentation rates, jitter, allocations, GC counts, CPU utilisation and audio/logging counters.
+
+Version 2.0.1 is a release candidate. Windows compilation, full demo regression, native DLL integration tests and GPU resource lifecycle validation remain outstanding. See [release notes](../../UPDATE-2.0.1.md) and [changelog](../../CHANGELOG.md).
+
 ## Source of truth
 
-The documentation was generated and written against the supplied Jolly2DEngine 1.2.0 source. If the API changes, regenerate/update the API inventory alongside the code.
+The current engine source is authoritative. This documentation retains the detailed 1.2.0 guides and adds the 2.0.1 comprehensive manual and newer subsystem guidance. Update API inventories and usage descriptions alongside future source changes. XML documentation generation is enabled, but public-member comment coverage is not exhaustive.

@@ -1,4 +1,4 @@
-﻿using Jolly2DEngine.Diagnostics;
+using Jolly2DEngine.Diagnostics;
 using Jolly2DEngine.Input;
 using Jolly2DEngine.Scene;
 using System.Diagnostics;
@@ -14,8 +14,9 @@ namespace Jolly2DEngine.Core
         private double _gameLoopActualFPS;
         private double _gameLoopFpsAccumulator;
         private int _gameLoopFpsFrameCount;
-        private long _nextGameLoopTimestamp;
+        private int _scheduleRevision;
         private double _renderFPS;
+        private double _gameLoopSpinMilliseconds = 2.0;
   
         private JollyProfile? _profileScenes;
         private JollyProfile? _profileGame;
@@ -42,10 +43,16 @@ namespace Jolly2DEngine.Core
             get => Volatile.Read(ref _gameLoopTargetFPS);
             set
             {
-                double newValue = System.Math.Max(0.0, value);
+                double newValue = double.IsFinite(value) ? System.Math.Clamp(value, 0.0, 100000.0) : 0.0;
                 Volatile.Write(ref _gameLoopTargetFPS, newValue);
-                _nextGameLoopTimestamp = Stopwatch.GetTimestamp();
+                Interlocked.Increment(ref _scheduleRevision);
             }
+        }
+
+        public double GameLoopSpinMilliseconds
+        {
+            get => Volatile.Read(ref _gameLoopSpinMilliseconds);
+            set => Volatile.Write(ref _gameLoopSpinMilliseconds, double.IsFinite(value) ? System.Math.Clamp(value, 1.0, 16.0) : 2.0);
         }
 
         public double GameLoopActualFPS => Volatile.Read(ref _gameLoopActualFPS);
@@ -100,7 +107,8 @@ namespace Jolly2DEngine.Core
 
             long previousTimestamp = Stopwatch.GetTimestamp();
             long nextTimestamp = previousTimestamp;
-            _nextGameLoopTimestamp = previousTimestamp;
+            int revision = Volatile.Read(ref _scheduleRevision);
+            long fpsTimestamp = previousTimestamp;
 
             double totalSeconds = 0.0;
             long frameCount = 0;
@@ -111,55 +119,41 @@ namespace Jolly2DEngine.Core
 
             while (_running)
             {
+                int currentRevision = Volatile.Read(ref _scheduleRevision);
                 double targetFPS = Volatile.Read(ref _gameLoopTargetFPS);
+                if (currentRevision != revision)
+                {
+                    revision = currentRevision;
+                    nextTimestamp = Stopwatch.GetTimestamp();
+                }
 
                 if (targetFPS > 0.0)
                 {
-                    double secondsPerFrame = 1.0 / targetFPS;
-                    long targetTicks = System.Math.Max(1L, (long)(Stopwatch.Frequency * secondsPerFrame));
-
-                    long currentTimestamp = Stopwatch.GetTimestamp();
-
-                    if (nextTimestamp <= currentTimestamp)
+                    if (!WaitForGameLoopTimestamp(nextTimestamp, revision))
                     {
-                        nextTimestamp = currentTimestamp;
+                        continue;
                     }
-
-                    WaitForGameLoopTimestamp(nextTimestamp);
-
-                    if (!_running)
-                    {
-                        break;
-                    }
-
-                    long timestamp = Stopwatch.GetTimestamp();
-
-                    if (timestamp - nextTimestamp > Stopwatch.Frequency)
-                    {
-                        nextTimestamp = timestamp;
-                    }
-                    else
-                    {
-                        nextTimestamp += targetTicks;
-                    }
-
-                    previousTimestamp = timestamp;
-                }
-                else
-                {
-                    long timestamp = Stopwatch.GetTimestamp();
-                    previousTimestamp = timestamp;
                 }
 
                 long frameTimestamp = Stopwatch.GetTimestamp();
-                double deltaSeconds = (frameTimestamp - previousTimestamp) / (double)Stopwatch.Frequency;
+                double elapsedSeconds = (frameTimestamp - previousTimestamp) / (double)Stopwatch.Frequency;
+                previousTimestamp = frameTimestamp;
+                double deltaSeconds = targetFPS > 0.0 ? 1.0 / targetFPS : elapsedSeconds;
+                GameTime.RealDeltaSeconds = elapsedSeconds;
 
                 if (targetFPS > 0.0)
                 {
-                    deltaSeconds = 1.0 / targetFPS;
+                    long targetTicks = (long)System.Math.Clamp(Stopwatch.Frequency / targetFPS, 1.0, Stopwatch.Frequency * 86400.0);
+                    nextTimestamp += targetTicks;
+                    if (nextTimestamp < frameTimestamp)
+                    {
+                        nextTimestamp = frameTimestamp + targetTicks;
+                    }
                 }
-
-                previousTimestamp = frameTimestamp;
+                else
+                {
+                    nextTimestamp = frameTimestamp;
+                }
 
                 if (deltaSeconds < 0.0)
                 {
@@ -178,7 +172,7 @@ namespace Jolly2DEngine.Core
                 GameTime.TotalSeconds = totalSeconds;
                 GameTime.FrameCount = frameCount;
 
-                _gameLoopFpsAccumulator += deltaSeconds;
+                _gameLoopFpsAccumulator = (frameTimestamp - fpsTimestamp) / (double)Stopwatch.Frequency;
                 _gameLoopFpsFrameCount++;
 
                 if (_gameLoopFpsAccumulator >= 0.25)
@@ -187,6 +181,7 @@ namespace Jolly2DEngine.Core
                     Volatile.Write(ref _gameLoopActualFPS, actualFPS);
                     GameTime.FPS = actualFPS;
                     _gameLoopFpsAccumulator = 0.0;
+                    fpsTimestamp = frameTimestamp;
                     _gameLoopFpsFrameCount = 0;
                 }
 
@@ -212,29 +207,32 @@ namespace Jolly2DEngine.Core
             Scenes.Shutdown();
         }
 
-        private void WaitForGameLoopTimestamp(long targetTimestamp)
+        private bool WaitForGameLoopTimestamp(long targetTimestamp, int revision)
         {
-            while (_running)
+            while (_running && revision == Volatile.Read(ref _scheduleRevision))
             {
                 long currentTimestamp = Stopwatch.GetTimestamp();
                 long remainingTicks = targetTimestamp - currentTimestamp;
 
                 if (remainingTicks <= 0)
                 {
-                    return;
+                    return true;
                 }
 
                 double remainingMilliseconds = remainingTicks * 1000.0 / Stopwatch.Frequency;
 
-                if (remainingMilliseconds > 2.0)
+                double spinMilliseconds = GameLoopSpinMilliseconds;
+                if (remainingMilliseconds > spinMilliseconds)
                 {
-                    Thread.Sleep(System.Math.Max(1, (int)(remainingMilliseconds - 1.0)));
+                    JollyDeadlineWait.SleepUntil(targetTimestamp, spinMilliseconds);
                 }
                 else
                 {
                     Thread.SpinWait(100);
                 }
             }
+
+            return false;
         }
 
         protected virtual void OnRenderFPSChanged(double renderFPS)

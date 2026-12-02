@@ -161,11 +161,31 @@ public sealed partial class DirectXRenderer
         meshBuffers[mesh] = buffers;
         return buffers;
     }
+    private readonly List<JollyMesh> expiredMeshes = new();
     private void TrimMeshBuffers()
     {
-        foreach (var mesh in meshBuffers.Where(x => meshFrame - x.Value.Used > 120).Select(x => x.Key).ToArray())
+        expiredMeshes.Clear();
+        try
         {
-            var b = meshBuffers[mesh]; b.VB.Dispose(); b.IB.Dispose(); meshBuffers.Remove(mesh);
+            foreach (var entry in meshBuffers)
+            {
+                if (meshFrame - entry.Value.Used > 120)
+                {
+                    expiredMeshes.Add(entry.Key);
+                }
+            }
+
+            foreach (var mesh in expiredMeshes)
+            {
+                var buffers = meshBuffers[mesh];
+                buffers.VB.Dispose();
+                buffers.IB.Dispose();
+                meshBuffers.Remove(mesh);
+            }
+        }
+        finally
+        {
+            expiredMeshes.Clear();
         }
     }
     private JollyRenderFrame? lastExecutedTargetFrame;

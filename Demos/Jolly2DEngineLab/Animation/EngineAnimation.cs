@@ -22,12 +22,34 @@ public sealed class EngineAnimation : JollyGame
     private volatile float _rpm = 100.0f;
     private volatile float _strokeMm = 56.0f;
     private volatile bool _paused;
+    private volatile int _benchmarkMode;
+    private JollyRenderFrame? _spriteFrame;
+    private JollyRenderFrame? _meshFrame;
+    private JollySprite[]? _benchmarkSprites;
+    private JollyMeshDraw[]? _benchmarkMeshes;
+    private readonly object _timingLock = new();
+    private readonly long[] _intervalHistogram = new long[1001];
+    private long _updates;
+    private double _intervalTicks;
+    private double _intervalSquaredMicroseconds;
+    public int BenchmarkMode { get => _benchmarkMode; set => _benchmarkMode = value; }
+    public (long Updates, double Ticks, double SquaredMicroseconds, long[] Histogram) BenchmarkTiming
+    {
+        get
+        {
+            lock (_timingLock)
+            {
+                return (_updates, _intervalTicks, _intervalSquaredMicroseconds, (long[])_intervalHistogram.Clone());
+            }
+        }
+    }
 
     public EngineAnimation(DirectXControl animationView)
     {
         _renderer = new DirectXJollyRenderer(animationView);
         GameLoopFPS = 480.0;
         RenderFPS = 120.0;
+        SubmissionFPS = 120.0;
         _renderer.ClearColor = System.Windows.Media.Color.FromRgb(12, 17, 24);
         _renderer.LineGlowEnabled = false;
         _renderer.Camera.SetViewport(VirtualWidth, VirtualHeight);
@@ -89,6 +111,17 @@ public sealed class EngineAnimation : JollyGame
     public float CrankAngleDegrees => _scene?.CrankAngleDegrees ?? 0.0f;
     public float CrankRadiusMm => StrokeMm * 0.5f;
 
+    public double SubmissionFPS
+    {
+        get => _renderer.SubmissionFPS;
+        set => _renderer.SubmissionFPS = value;
+    }
+
+    protected override void OnRenderFPSChanged(double renderFPS)
+    {
+        _renderer.MaxFPS = renderFPS;
+    }
+
     protected override void OnInitialize()
     {
         _scene = new EngineAnimationScene(_renderer, () => Rpm, () => StrokeMm, () => BoreMm, () => Paused);
@@ -104,7 +137,56 @@ public sealed class EngineAnimation : JollyGame
             return;
         }
 
-        _renderer.SubmitFrame(new JollyRenderFrame(scene.GetSprites()));
+        double microseconds = gameTime.RealDeltaSeconds * 1000000.0;
+        lock (_timingLock)
+        {
+            _intervalTicks += microseconds;
+            _intervalSquaredMicroseconds += microseconds * microseconds;
+            _updates++;
+            int bucket = (int)System.Math.Clamp(microseconds / 100.0, 0.0, 1000.0);
+            _intervalHistogram[bucket]++;
+        }
+        if (!_renderer.TryBeginFrame())
+        {
+            return;
+        }
+        int mode = _benchmarkMode;
+        if (mode == 1 || mode == 3)
+        {
+            if (_benchmarkSprites == null)
+            {
+                var texture = _renderer.CreateSolidTexture(100, 180, 240);
+                _benchmarkSprites = new JollySprite[1000];
+                for (int i = 0; i < _benchmarkSprites.Length; i++)
+                {
+                    var sprite = _renderer.CreateSprite(texture);
+                    sprite.Position = new JollyVector2((i % 40) * 30, (i / 40) * 27);
+                    sprite.Size = new JollyVector2(20, 20);
+                    _benchmarkSprites[i] = sprite;
+                }
+            }
+            _spriteFrame ??= new JollyRenderFrame(_benchmarkSprites);
+            _renderer.SubmitFrame(mode == 3 ? new JollyRenderFrame(_benchmarkSprites) : _spriteFrame);
+        }
+        else if (mode == 2 || mode == 4)
+        {
+            if (_benchmarkMeshes == null)
+            {
+                var mesh = JollyMesh.CreateCube(0.07f);
+                _benchmarkMeshes = new JollyMeshDraw[400];
+                for (int i = 0; i < _benchmarkMeshes.Length; i++)
+                {
+                    var world = Matrix4x4.CreateTranslation((i % 20 - 9.5f) * 0.09f, (i / 20 - 9.5f) * 0.09f, 0.5f);
+                    _benchmarkMeshes[i] = new JollyMeshDraw(mesh, world, Matrix4x4.Identity);
+                }
+            }
+            _meshFrame ??= new JollyRenderFrame(Array.Empty<JollySprite>(), null, null, _benchmarkMeshes);
+            _renderer.SubmitFrame(mode == 4 ? new JollyRenderFrame(Array.Empty<JollySprite>(), null, null, _benchmarkMeshes) : _meshFrame);
+        }
+        else
+        {
+            _renderer.SubmitFrame(new JollyRenderFrame(scene.GetSprites()));
+        }
     }
 
     protected override void OnShutdown()

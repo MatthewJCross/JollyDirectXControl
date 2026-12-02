@@ -12,6 +12,19 @@ namespace Jolly2DEngine.Rendering.DirectX
     public sealed class DirectXJollyRenderer : JollyRenderer
     {
         private readonly DirectXControl _control;
+        private readonly Jolly2DEngine.Core.JollySubmissionGate _submissionGate = new();
+        public double MaxFPS
+        {
+            get => _control.MaxFPS;
+            set => _control.MaxFPS = value;
+        }
+        public double SubmissionFPS
+        {
+            get => _submissionGate.FramesPerSecond;
+            set => _submissionGate.FramesPerSecond = value;
+        }
+        // Call on the game thread before constructing a replaceable presentation frame.
+        public bool TryBeginFrame() => _submissionGate.TryAcquire();
         public Camera2D Camera { get; } = new();
         public bool LineGlowEnabled
         {
@@ -56,6 +69,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             _control.RenderSizeChanged += Control_RenderSizeChanged;
             Camera.SetViewport((float)control.ActualWidth, (float)control.ActualHeight);
         }
+
+        public JollyFrameSubmissionStatistics FrameSubmissionStatistics => _control.FrameSubmissionStatistics;
 
         public double GpuMeshMilliseconds => _control.GpuMeshMilliseconds;
         public double GpuMeshAverageMilliseconds => _control.GpuMeshAverageMilliseconds;

@@ -34,6 +34,17 @@ namespace Jolly2DEngine.UI
             _textTextureFactory = textTextureFactory;
         }
 
+        public JollyUIRenderer(JollyUIManager uiManager, Func<JollyTexture, JollySprite> spriteFactory, Func<byte, byte, byte, byte, JollyTexture> textureFactory, Func<string, string, float, JollyColor, bool, bool, JollyTexture> textTextureFactory)
+            : this(uiManager, spriteFactory, textureFactory, AdaptTextFactory(textTextureFactory))
+        {
+        }
+
+        private static Func<string, string, float, JollyColor, bool, bool, bool, JollyTexture> AdaptTextFactory(Func<string, string, float, JollyColor, bool, bool, JollyTexture> textTextureFactory)
+        {
+            ArgumentNullException.ThrowIfNull(textTextureFactory);
+            return (text, fontFamily, fontSize, color, bold, italic, ultraBold) => textTextureFactory(text, fontFamily, fontSize, color, bold || ultraBold, italic);
+        }
+
         public void Update()
         {
             _sprites.Clear();
