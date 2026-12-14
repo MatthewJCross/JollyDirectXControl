@@ -1,0 +1,65 @@
+{
+  "Settings": {
+    "PlayerSpawn": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Sky": true,
+    "Shadows": true,
+    "SunAzimuth": 60,
+    "Ambient": 0.3,
+    "Patrols": []
+  },
+  "Obstacles": [
+    {
+      "Minimum": {
+        "X": -8,
+        "Y": 0,
+        "Z": -8
+      },
+      "Maximum": {
+        "X": 8,
+        "Y": 3,
+        "Z": -7
+      }
+    },
+    {
+      "Minimum": {
+        "X": -8,
+        "Y": 0,
+        "Z": 7
+      },
+      "Maximum": {
+        "X": 8,
+        "Y": 3,
+        "Z": 8
+      }
+    },
+    {
+      "Minimum": {
+        "X": -8,
+        "Y": 0,
+        "Z": -7
+      },
+      "Maximum": {
+        "X": -7,
+        "Y": 3,
+        "Z": 7
+      }
+    },
+    {
+      "Minimum": {
+        "X": 7,
+        "Y": 0,
+        "Z": -7
+      },
+      "Maximum": {
+        "X": 8,
+        "Y": 3,
+        "Z": 7
+      }
+    }
+  ],
+  "Models": []
+}

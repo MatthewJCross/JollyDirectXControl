@@ -23,6 +23,10 @@ namespace Jolly2DEngine.Rendering.DirectX
 
         private readonly TaskCompletionSource<bool> _ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        public int PointerWidth => System.Math.Max(1, _panel.ClientSize.Width);
+        public int PointerHeight => System.Math.Max(1, _panel.ClientSize.Height);
+        public event Action<string[], int, int>? FilesDropped;
+        public bool AcceptFileDrops { get => _panel.AllowDrop; set => _panel.AllowDrop = value; }
         public event Action<double, double>? MouseMoved;
         public event Action<int, int, int>? PointerDragged;
         public event Action<int>? PointerWheel;
@@ -110,6 +114,13 @@ namespace Jolly2DEngine.Rendering.DirectX
             _panel.MouseWheel += (_, e) => PointerWheel?.Invoke(e.Delta);
             _panel.MouseEnter += (_, _) => _panel.Focus();
 
+            _panel.DragEnter += (_, e) => e.Effect = e.Data?.GetDataPresent(System.Windows.Forms.DataFormats.FileDrop) == true ? System.Windows.Forms.DragDropEffects.Copy : System.Windows.Forms.DragDropEffects.None;
+            _panel.DragDrop += (_, e) =>
+            {
+                if (e.Data?.GetData(System.Windows.Forms.DataFormats.FileDrop) is not string[] paths) return;
+                var point = _panel.PointToClient(new System.Drawing.Point(e.X, e.Y));
+                FilesDropped?.Invoke(paths, point.X, point.Y);
+            };
             Host.Child = _panel;
 
             Loaded += DirectXControl_Loaded;
@@ -225,7 +236,26 @@ namespace Jolly2DEngine.Rendering.DirectX
             }
         }
 
+        public event Action<Exception>? RenderFailed;
+
         private void DirectXControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                InitializeRenderer();
+            }
+            catch (Exception ex)
+            {
+                _ready.TrySetException(ex);
+                RenderFailed?.Invoke(ex);
+                if (RenderFailed == null)
+                {
+                    throw;
+                }
+            }
+        }
+
+        private void InitializeRenderer()
         {
             if (_renderer != null)
             {
@@ -233,6 +263,7 @@ namespace Jolly2DEngine.Rendering.DirectX
             }
 
             _renderer = new DirectXRenderer();
+            _renderer.RenderFailed += ex => Dispatcher.BeginInvoke(new Action(() => RenderFailed?.Invoke(ex)));
 
             _renderer.SetStretchMode(_stretchMode);
             _renderer.SetImageFilter(_imageFilter);
@@ -456,6 +487,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
         public JollyFrameSubmissionStatistics FrameSubmissionStatistics => _renderer?.FrameSubmissionStatistics ?? default;
 
+        public int RenderDrawCalls => _renderer?.RenderDrawCallCount ?? 0;
         public double GpuMeshMilliseconds => _renderer?.GpuMeshMilliseconds ?? -1;
         public double GpuMeshAverageMilliseconds => _renderer?.GpuMeshAverageMilliseconds ?? -1;
         public double GpuMeshPeakMilliseconds => _renderer?.GpuMeshPeakMilliseconds ?? -1;

@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net10.0-windows</TargetFramework>
+		<UseWPF>true</UseWPF>
+		<PlatformTarget>x64</PlatformTarget>
+		<Platforms>x64</Platforms>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<ApplicationIcon>Resources/App.ico</ApplicationIcon>
+		<Version>0.10.0</Version>
+		<RootNamespace>JollyCodeStudio</RootNamespace>
+		<Description>Jolly code editor studio.</Description>
+
+		<EngineProjectDirectory>$(MSBuildProjectDirectory)\..\..\Jolly2DEngine</EngineProjectDirectory>
+		<EngineOutputDirectory>$(EngineProjectDirectory)\bin\x64\$(Configuration)\net10.0-windows</EngineOutputDirectory>
+		<EngineLibraryDirectory>$(MSBuildProjectDirectory)\Libraries</EngineLibraryDirectory>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Reference Include="Jolly2DEngine">
+			<HintPath>Libraries\Jolly2DEngine.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="$(EngineProjectDirectory)\Jolly2DEngine.csproj" ReferenceOutputAssembly="false" Private="false" />
+	</ItemGroup>
+
+	<Target Name="UpdateEngineLibraries" BeforeTargets="ResolveAssemblyReferences" DependsOnTargets="ResolveProjectReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+
+		<Error Condition="!Exists('$(EngineOutputDirectory)\Jolly2DEngine.dll')" Text="Engine DLL not found at $(EngineOutputDirectory). Build Jolly2DEngine for $(Configuration) x64 first." />
+
+		<MakeDir Directories="$(EngineLibraryDirectory)" />
+
+		<ItemGroup>
+			<EngineFiles Include="$(EngineOutputDirectory)\*.dll" />
+			<EngineFiles Include="$(EngineOutputDirectory)\*.deps.json" />
+			<EngineShaders Include="$(EngineOutputDirectory)\Rendering\DirectX\Shaders\**\*.cso" />
+		</ItemGroup>
+
+		<Copy SourceFiles="@(EngineFiles)" DestinationFolder="$(EngineLibraryDirectory)" SkipUnchangedFiles="false" />
+		<Copy SourceFiles="@(EngineShaders)" DestinationFiles="@(EngineShaders->'$(EngineLibraryDirectory)\Rendering\DirectX\Shaders\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+	</Target>
+
+	<ItemGroup>
+
+		<None Update="Libraries\**\*" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="MainWindow.Appearance.cs;MainWindow.Code.cs;MainWindow.Hex.cs;MainWindow.SearchFiles.cs;MainWindow.Toolbar.cs;HexWindow.cs" />
+		<None Remove="Resources\App.ico" />
+		<Page Remove="Themes/EditorIcons.xaml" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Resource Include="Resources\App.ico" />
+	</ItemGroup>
+</Project>

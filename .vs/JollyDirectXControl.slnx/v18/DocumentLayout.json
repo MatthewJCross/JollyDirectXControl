@@ -3,8 +3,20 @@
   "WorkspaceRootPath": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\controls\\jollycodeworkspace\\jollycodeworkspace.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\controls\\jollycodeworkspace\\jollycodeworkspace.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\jolly2dengine\\controls\\jollycodeworkspace\\jollycodeworkspace.appearance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{038492C0-00DF-BCE9-5AA7-EF781DA49F42}|Jolly2DEngine\\Jolly2DEngine.csproj|solutionrelative:jolly2dengine\\controls\\jollycodeworkspace\\jollycodeworkspace.appearance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7F7EFBD3-C65F-AF49-683E-354579B2C304}|Applications\\JollyCodeStudio\\JollyCodeStudio.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\applications\\jollycodestudio\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{7F7EFBD3-C65F-AF49-683E-354579B2C304}|Applications\\JollyCodeStudio\\JollyCodeStudio.csproj|solutionrelative:applications\\jollycodestudio\\mainwindow.xaml.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{7F7EFBD3-C65F-AF49-683E-354579B2C304}|Applications\\JollyCodeStudio\\JollyCodeStudio.csproj|f:\\jollyprojects\\in git\\jollydirectxcontrol\\applications\\jollycodestudio\\resources\\app.ico||{177559E0-D141-11D0-92DF-00A0C9138C45}",
+      "RelativeMoniker": "D:0:0:{7F7EFBD3-C65F-AF49-683E-354579B2C304}|Applications\\JollyCodeStudio\\JollyCodeStudio.csproj|solutionrelative:applications\\jollycodestudio\\resources\\app.ico||{177559E0-D141-11D0-92DF-00A0C9138C45}"
     }
   ],
   "DocumentGroupContainers": [
@@ -14,7 +26,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 4,
           "Children": [
             {
               "$type": "Bookmark",
@@ -26,16 +38,58 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "BeamRiderGame.cs",
-              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs",
-              "RelativeDocumentMoniker": "Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs",
-              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs",
-              "RelativeToolTip": "Demos\\Jolly2DBeamRider\\Game\\BeamRiderGame.cs",
-              "ViewState": "AgIAAGoAAAAAAAAAAAAnwIUAAADSAAAAAAAAAA==",
+              "DocumentIndex": 2,
+              "Title": "MainWindow.xaml.cs",
+              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Applications\\JollyCodeStudio\\MainWindow.xaml.cs",
+              "RelativeDocumentMoniker": "Applications\\JollyCodeStudio\\MainWindow.xaml.cs",
+              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Applications\\JollyCodeStudio\\MainWindow.xaml.cs",
+              "RelativeToolTip": "Applications\\JollyCodeStudio\\MainWindow.xaml.cs",
+              "ViewState": "AgIAADcAAAAAAAAAAAAAAGMAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-02T07:19:59.21Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-14T19:32:28.78Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "App.ico - Icon [32x32, 4 bit, BMP]",
+              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Applications\\JollyCodeStudio\\Resources\\App.ico",
+              "RelativeDocumentMoniker": "Applications\\JollyCodeStudio\\Resources\\App.ico",
+              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Applications\\JollyCodeStudio\\Resources\\App.ico - Icon [32x32, 4 bit, BMP]",
+              "RelativeToolTip": "Applications\\JollyCodeStudio\\Resources\\App.ico - Icon [32x32, 4 bit, BMP]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001525|",
+              "WhenOpened": "2026-12-14T19:30:10.03Z",
+              "EditorCaption": " - Icon [32x32, 4 bit, BMP]",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "JollyCodeWorkspace.xaml.cs",
+              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.xaml.cs",
+              "RelativeDocumentMoniker": "Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.xaml.cs",
+              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.xaml.cs*",
+              "RelativeToolTip": "Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.xaml.cs*",
+              "ViewState": "AgIAAE0BAAAAAAAAAADwv2gBAAA3AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T19:27:50.127Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "JollyCodeWorkspace.Appearance.cs",
+              "DocumentMoniker": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.Appearance.cs",
+              "RelativeDocumentMoniker": "Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.Appearance.cs",
+              "ToolTip": "F:\\JollyProjects\\In Git\\JollyDirectXControl\\Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.Appearance.cs",
+              "RelativeToolTip": "Jolly2DEngine\\Controls\\JollyCodeWorkspace\\JollyCodeWorkspace.Appearance.cs",
+              "ViewState": "AgIAAEAAAAAAAAAAAAAkwFUAAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-14T19:27:21.113Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
             }
           ]
         }

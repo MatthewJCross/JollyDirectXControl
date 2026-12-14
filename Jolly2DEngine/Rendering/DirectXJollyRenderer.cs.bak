@@ -229,7 +229,7 @@ namespace Jolly2DEngine.Rendering.DirectX
 
             brush.Freeze();
 
-            System.Windows.Media.FormattedText formattedText = new(text, System.Globalization.CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight, typeface, fontSize, brush, 1.0);
+            System.Windows.Media.FormattedText formattedText = new(text, System.Globalization.CultureInfo.InvariantCulture, System.Windows.System.Windows.FlowDirection.LeftToRight, typeface, fontSize, brush, 1.0);
 
             int width = System.Math.Max(1, (int)System.Math.Ceiling(formattedText.WidthIncludingTrailingWhitespace));
             int height = System.Math.Max(1, (int)System.Math.Ceiling(formattedText.Height));
@@ -254,7 +254,7 @@ namespace Jolly2DEngine.Rendering.DirectX
         public static float MeasureTextWidth(string text, string fontFamily, float fontSize, bool bold = false, bool ultraBold = false, bool italic = false)
         {
             System.Windows.Media.Typeface typeface = new(new System.Windows.Media.FontFamily(fontFamily), italic ? System.Windows.FontStyles.Italic : System.Windows.FontStyles.Normal, ultraBold ? System.Windows.FontWeights.Black : bold ? System.Windows.FontWeights.Bold : System.Windows.FontWeights.Normal, System.Windows.FontStretches.Normal);
-            System.Windows.Media.FormattedText formattedText = new(text, System.Globalization.CultureInfo.InvariantCulture, System.Windows.FlowDirection.LeftToRight, typeface, fontSize, System.Windows.Media.Brushes.White, 1.0);
+            System.Windows.Media.FormattedText formattedText = new(text, System.Globalization.CultureInfo.InvariantCulture, System.Windows.System.Windows.FlowDirection.LeftToRight, typeface, fontSize, System.Windows.Media.Brushes.White, 1.0);
 
             return (float)formattedText.WidthIncludingTrailingWhitespace;
         }

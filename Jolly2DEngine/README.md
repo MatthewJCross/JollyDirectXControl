@@ -57,3 +57,21 @@ Jolly3DDemo adds Multiple render targets, Stencil masking and GPU benchmark (sta
 `Jolly2DEngine.Interop.JollyNativeBuffer<T>` provides zero-initialised unmanaged storage with scoped pointer access. `JollyNativeLibrary` loads an explicitly located module and protects its lifetime during synchronous export calls. Both use SafeHandle. Neither synchronises buffer contents: callers must coordinate readers and writers. Do not retain pointers or delegates outside callbacks, or use asynchronous callbacks. For native code retaining pointers across calls, a separate long-lived ownership protocol is required. Use fixed-width blittable types and matching C ABI declarations; unmanaged C# types are not automatically ABI compatible. This is in-process sharing, not interprocess shared memory.
 
 The optional standalone test is under Tests/NativeInterop. Run `dotnet run --project Tests/NativeInterop` for managed checks. In an x64 Visual Studio developer prompt, build the sample DLL with `cl /LD /EHsc Tests\NativeInterop\native.cpp /Fe:jollyinterop.dll` and pass its absolute path after `--` to the test command. No C++ compiler is required to build the engine itself. Existing emulator integrations are unchanged.
+
+## GLB models
+
+`JollyModelLoader.Load(path, renderer)` loads static embedded GLB models; `JollyModel.Draws` supplies mesh draws to the existing frame API. See the Jolly3DModelDemo README for limitations.
+
+## Procedural sound effects (2.6.0 preview)
+
+Run Demos/Audio/JollySoundEffectsDemo in Release x64. The original Sfxr editor uses engine synthesis and playback, retains SFS parameter files and WAV export.
+
+```csharp
+using Jolly2DEngine.Audio.SoundEffects;
+
+using Jolly2DSoundEffects effects = new();
+effects.Generate("PlayerLaser", JollySoundEffectPreset.Laser);
+effects.Play("PlayerLaser");
+```
+
+Generate once and play repeatedly. Keep the service alive for the duration of gameplay. An existing JollyAudioManager can be passed to the constructor; StopAll then stops all effects on that manager. Cache and Generate accept volume, pitch and pan (baked into cached samples). ImportWave loads an existing audio file. Use CreatePreset and Mutate to generate variations. The service is intended for use from one game/UI thread. The demo uses a project reference for in-solution builds; external applications can reference the built engine DLL with its dependencies. Windows build and audio playback have not been tested here.

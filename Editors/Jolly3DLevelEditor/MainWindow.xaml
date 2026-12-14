@@ -1,0 +1,50 @@
+<Window x:Class="Jolly3DLevelEditor.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dx="clr-namespace:Jolly2DEngine.Rendering.DirectX;assembly=Jolly2DEngine" Title="Jolly3DLevelEditor" Width="1400" Height="850" Background="#10151C" Foreground="#E5EDF5">
+    <Window.Resources>
+        <Style TargetType="Button"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="10,5"/><Setter Property="Background" Value="#303B48"/><Setter Property="Foreground" Value="#E5EDF5"/></Style>
+        <Style TargetType="TextBox"><Setter Property="Background" Value="#303B48"/><Setter Property="Foreground" Value="#E5EDF5"/><Setter Property="Margin" Value="0,4,0,8"/></Style>
+    </Window.Resources>
+    <DockPanel Margin="8">
+        <TextBlock DockPanel.Dock="Top" FontSize="28" Margin="8"><Run Text="Jolly" Foreground="#60E6A0"/><Run Text="3D" Foreground="#73A7FF"/><Run Text="Level" Foreground="#FFD166"/><Run Text="Editor" Foreground="#FF7777"/></TextBlock>
+        <WrapPanel DockPanel.Dock="Top" Background="#202832">
+            <Button Content="Play level" Click="Play_Click"/><Button Content="Open" Click="Open_Click"/><Button Content="Save" Click="Save_Click"/><Button Content="Add box" Click="Add_Click"/><Button Content="Duplicate" Click="Duplicate_Click"/><Button Content="Delete" Click="Delete_Click"/><Button Content="Undo" Click="Undo_Click"/><Button Content="Redo" Click="Redo_Click"/>
+            <Button Content="Terrain" Click="Mode_Click"/><Button Content="Select" Click="Mode_Click"/><Button Content="Move" Click="Mode_Click"/><Button Content="Rotate" Click="Mode_Click"/><Button Content="Focus" Click="Focus_Click"/><Button Content="Scale" Click="Mode_Click"/><CheckBox x:Name="Snap" Content="Snap" Foreground="#E5EDF5" VerticalAlignment="Center" Margin="8"/>
+            <TextBlock Text="Move / scale / angle" VerticalAlignment="Center"/><TextBox x:Name="SnapStep" Text="0.5" Width="45"/><TextBox x:Name="ScaleStep" Text="0.1" Width="45"/><TextBox x:Name="AngleStep" Text="15" Width="45"/><Button Content="Perspective" Click="View_Click"/><Button Content="Front" Click="View_Click"/><Button Content="Side" Click="View_Click"/><Button Content="Top" Click="View_Click"/>
+        </WrapPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Stats" Margin="8"/>
+        <Grid DockPanel.Dock="Bottom" Height="115" Background="#19212B" Margin="0,6,0,0">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+            <TextBlock Text="Asset browser — GLB model library" FontWeight="Bold" Margin="8"/>
+            <DockPanel Grid.Row="1" Margin="8"><Button DockPanel.Dock="Left" Content="Import GLB" Click="Import_Click"/><Button DockPanel.Dock="Left" Content="Place model" Click="Place_Click"/><Button DockPanel.Dock="Left" Content="Preview" Click="Preview_Click"/><Button DockPanel.Dock="Left" Content="Clear preview" Click="ClearPreview_Click"/><ListBox x:Name="Assets" PreviewMouseLeftButtonDown="AssetDown" PreviewMouseMove="AssetMove" Background="#252E39" Foreground="#E5EDF5"/></DockPanel>
+        </Grid>
+        <Grid Margin="0,6,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="5"/><ColumnDefinition Width="*"/><ColumnDefinition Width="5"/><ColumnDefinition Width="245"/></Grid.ColumnDefinitions>
+            <DockPanel Background="#19212B" Margin="0,0,0,0"><TextBlock DockPanel.Dock="Top" Text="Scene hierarchy" FontWeight="Bold" Margin="10"/><ListBox x:Name="Hierarchy" SelectionChanged="Hierarchy_Changed" Background="#252E39" Foreground="#E5EDF5" Margin="6"/></DockPanel>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch"/>
+            <dx:DirectXControl Grid.Column="2" x:Name="GameView"/>
+            <GridSplitter Grid.Column="3" Width="5" HorizontalAlignment="Stretch"/>
+            <ScrollViewer Grid.Column="4" Background="#19212B" VerticalScrollBarVisibility="Auto"><StackPanel Margin="12">
+                <TextBlock Text="Object properties" FontWeight="Bold" FontSize="16"/>
+                <TextBlock Text="Position X, Y, Z" Margin="0,12,0,0"/><TextBox x:Name="PositionText"/>
+                <TextBlock Text="Size X, Y, Z"/><TextBox x:Name="SizeText"/>
+                <TextBlock Text="Model name"/><TextBox x:Name="NameText"/><TextBlock Text="Model rotation X, Y, Z (degrees)"/><TextBox x:Name="RotationText"/><TextBlock Text="Metallic (-1 = original)"/><TextBox x:Name="MetallicText"/><TextBlock Text="Roughness (-1 = original)"/><TextBox x:Name="RoughnessText"/><Button Content="Apply transform" Click="Apply_Click"/>
+                <Separator Margin="0,12"/><TextBlock Text="Terrain brush" FontWeight="Bold"/>
+                <TextBlock Text="New flat terrain: width, depth, spacing"/><TextBox x:Name="TerrainDimensions" Text="65, 65, 1"/><Button Content="Create flat terrain" Click="ResizeTerrain_Click"/>
+                <ComboBox x:Name="TerrainTool" SelectedIndex="0"><ComboBoxItem Content="Raise"/><ComboBoxItem Content="Lower"/><ComboBoxItem Content="Flatten"/><ComboBoxItem Content="Smooth"/><ComboBoxItem Content="Paint"/></ComboBox>
+                <TextBlock Text="Heightmap range"/><Slider x:Name="ImportHeight" Minimum="1" Maximum="100" Value="20"/><Button Content="Import heightmap" Click="ImportHeight_Click"/><Button Content="Export heightmap" Click="ExportHeight_Click"/><TextBlock Text="Radius"/><Slider x:Name="BrushRadius" Minimum="1" Maximum="20" Value="4"/>
+                <TextBlock Text="Strength"/><Slider x:Name="BrushStrength" Minimum="0.01" Maximum="1" Value="0.15"/>
+                <TextBlock Text="Falloff"/><Slider x:Name="BrushFalloff" Minimum="0.25" Maximum="4" Value="1"/>
+                <TextBlock Text="Flatten height"/><Slider x:Name="FlattenHeight" Minimum="-20" Maximum="20" Value="0"/>
+                <ComboBox x:Name="TerrainPaint" SelectedIndex="0"><ComboBoxItem Content="Grass"/><ComboBoxItem Content="Rock"/><ComboBoxItem Content="Sand"/><ComboBoxItem Content="Dirt"/></ComboBox>
+                <Separator Margin="0,12"/><TextBlock Text="Scene settings" FontWeight="Bold"/>
+                <TextBlock Text="Player spawn X, Y, Z"/><TextBox x:Name="SpawnText" Text="0, 0, 0"/>
+                <TextBlock Text="NPC patrols: one route per line; X,Z pairs separated by semicolons" TextWrapping="Wrap"/><TextBox x:Name="PatrolText" AcceptsReturn="True" Height="80" VerticalScrollBarVisibility="Auto"/>
+                <Button Content="Set spawn at camera target" Click="Spawn_Click"/>
+                <TextBlock Text="Environment" FontWeight="Bold"/>
+                <CheckBox x:Name="Sky" Content="Sky" IsChecked="True" Foreground="#E5EDF5" Margin="0,8"/><CheckBox x:Name="Shadows" Content="Shadow maps" Foreground="#E5EDF5" Margin="0,8"/>
+                <TextBlock Text="Sun azimuth"/><Slider x:Name="Sun" Minimum="0" Maximum="360" Value="60"/><TextBlock Text="Ambient"/><Slider x:Name="Ambient" Minimum="0" Maximum="1" Value="0.3"/>
+                <Button Content="Load HDR" Click="Hdr_Click"/><Button Content="Clear HDR" Click="ClearHdr_Click"/>
+                <TextBlock Text="Right drag: orbit. Wheel: zoom. Left click: select. Move / Scale: left drag selected box. Place model adds a persistent scene object." TextWrapping="Wrap" Margin="0,16"/>
+            </StackPanel></ScrollViewer>
+        </Grid>
+    </DockPanel>
+</Window>

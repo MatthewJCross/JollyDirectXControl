@@ -534,6 +534,8 @@ namespace Jolly2DEngine.Rendering.DirectX
             _renderThreadId = 0;
         }
 
+        public event Action<Exception>? RenderFailed;
+
         private void RenderLoop()
         {
             _renderThreadId = Environment.CurrentManagedThreadId;
@@ -548,9 +550,19 @@ namespace Jolly2DEngine.Rendering.DirectX
                     break;
                 }
 
-                Render();
-                PollCaptures();
-                PollMeshTiming();
+                try
+                {
+                    Render();
+                    PollCaptures();
+                    PollMeshTiming();
+                }
+                catch (Exception ex)
+                {
+                    _renderThreadRunning = false;
+                    Debug.WriteLine(ex);
+                    RenderFailed?.Invoke(ex);
+                    break;
+                }
             }
 
             ProcessRenderCommands();

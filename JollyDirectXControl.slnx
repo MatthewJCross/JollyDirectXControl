@@ -2,46 +2,66 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-
-  <Folder Name="/Demos/">
-    <Project Path="Demos/Jolly2DElite/Jolly2DElite.csproj">
-      <Platform Solution="*|x64" Project="x64" />
+  <Folder Name="/Demos/" />
+  <Folder Name="/Demos/2D/">
+    <Project Path="Demos/2D/Jolly2DElite/Jolly2DElite.csproj">
+      <Platform Project="x64" />
     </Project>
-
-    <Project Path="Demos/Jolly2DEngineLab/Jolly2DEngineLab.csproj" Id="46fd5624-2453-4e3c-959f-27462b39cf27">
-      <Platform Solution="*|x64" Project="x64" />
+    <Project Path="Demos/2D/Jolly2DTronCycles/Jolly2DTronCycles.csproj" Id="cc2090fe-5dcb-4a8a-a1dd-9b357d236563">
+      <Platform Project="x64" />
     </Project>
-
-    <Project Path="Demos/Jolly2DTronCycles/Jolly2DTronCycles.csproj" Id="cc2090fe-5dcb-4a8a-a1dd-9b357d236563">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-
-    <Project Path="Demos/Jolly3DDemo/Jolly3DDemo.csproj" Id="cdff1653-b707-4b33-800a-7bb357285079">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-
-    <Project Path="Demos/JollyAmp/JollyAmp.csproj" Id="00839398-5f06-4f97-a708-b244493f30a6">
-      <Platform Solution="*|x64" Project="x64" />
-    </Project>
-
-    <Project Path="Demos/JollyDrumMachine/JollyDrumMachine.csproj" Id="98fcca8d-2aac-453b-8ecd-27ab218e648b">
-      <Platform Solution="*|x64" Project="x64" />
+    <Project Path="Demos/2D/Jolly2DBeamRider/Jolly2DBeamRider.csproj">
+      <Platform Project="x64" />
     </Project>
   </Folder>
-
-  <Project Path="Jolly2DEditor/Jolly2DEditor.csproj" Id="91a1b1de-6e13-4ae4-8e14-8d64d317653d">
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Jolly2DEngineLab/Jolly2DEngineLab.csproj" Id="46fd5624-2453-4e3c-959f-27462b39cf27">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Tests/Jolly2DNuGetTest/Jolly2DNuGetTest.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Tests/JollyDirectXTest/JollyDirectXTestCtrl.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Demos/3D/">
+    <Project Path="Demos/3D/Jolly3DDemo/Jolly3DDemo.csproj" Id="cdff1653-b707-4b33-800a-7bb357285079">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Demos/3D/Jolly3DGameDemo/Jolly3DGameDemo.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Demos/3D/Jolly3DModelDemo/Jolly3DModelDemo.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Demos/3D/JollyOutpost/JollyOutpost.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Applications/">
+    <Project Path="Applications/JollyAmp/JollyAmp.csproj" Id="00839398-5f06-4f97-a708-b244493f30a6">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Applications/JollyDrumMachine/JollyDrumMachine.csproj" Id="98fcca8d-2aac-453b-8ecd-27ab218e648b">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Applications/JollyCodeStudio/JollyCodeStudio.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Demos/Audio/">
+    <Project Path="Demos/Audio/JollySoundEffectsDemo/JollySoundEffectsDemo.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/Editors/">
+    <Project Path="Editors/Jolly2DEditor/Jolly2DEditor.csproj" Id="91a1b1de-6e13-4ae4-8e14-8d64d317653d">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Editors/Jolly3DLevelEditor/Jolly3DLevelEditor.csproj" />
+  </Folder>
   <Project Path="Jolly2DEngine/Jolly2DEngine.csproj">
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-
-  <Project Path="Jolly2DNuGetTest/Jolly2DNuGetTest.csproj">
-    <Platform Solution="*|x64" Project="x64" />
-  </Project>
-
-  <Project Path="JollyDirectXTest/JollyDirectXTestCtrl.csproj">
-    <Platform Solution="*|x64" Project="x64" />
+    <Platform Project="x64" />
   </Project>
 </Solution>

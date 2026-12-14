@@ -61,7 +61,16 @@ public sealed class JollyMesh
         return new(v,ix);
     }
 }
-public sealed record JollyMeshDraw(JollyMesh Mesh, Matrix4x4 World, Matrix4x4 ViewProjection, JollyTexture? Texture = null, JollyMeshState? State = null, Vector4? Tint = null, JollyMaterial? Material = null, bool SampleOffscreen = false, JollyTexture? SecondTexture = null, JollyTexture? ThirdTexture = null, JollyTexture? FourthTexture = null, string? SampleTarget = null);
+[StructLayout(LayoutKind.Sequential)]
+internal readonly record struct JollySkinVertex(Vector4 Joints, Vector4 Weights);
+internal sealed record JollyGpuPose(JollySkinVertex[] Vertices, Matrix4x4[] Palette, Matrix4x4[] Normals, Matrix4x4 Fallback);
+public sealed record JollyMeshDraw(JollyMesh Mesh, Matrix4x4 World, Matrix4x4 ViewProjection, JollyTexture? Texture = null, JollyMeshState? State = null, Vector4? Tint = null, JollyMaterial? Material = null, bool SampleOffscreen = false, JollyTexture? SecondTexture = null, JollyTexture? ThirdTexture = null, JollyTexture? FourthTexture = null, string? SampleTarget = null)
+{
+    public bool CastShadow { get; init; } = true;
+    public float LodFade { get; init; }
+    internal JollyGpuPose? SkinPose { get; init; }
+    public JollyPbrMaterial? Pbr { get; init; }
+}
 public sealed class JollyCamera3D
 {
     public Vector3 Position {get;set;} = new(0,2,5);
@@ -75,7 +84,8 @@ public sealed class JollyCamera3D
 }
 
 public enum JollyMeshEffect { None, Greyscale, Scanlines, Tint }
-public sealed record JollyMaterial(bool Lit = true, Vector3? LightDirection = null, float Ambient = .25f, float Diffuse = .75f, float Specular = .25f, float Shininess = 24, Vector3? Emissive = null, Vector3? Eye = null, JollyMeshEffect Effect = JollyMeshEffect.None, float AlphaCutoff = 0, JollyPointLight? PointLight = null, JollyPointLight? SecondPointLight = null, JollyMeshShader? Shader = null);
+public sealed record JollyMaterial(bool Lit = true, Vector3? LightDirection = null, float Ambient = .25f, float Diffuse = .75f, float Specular = .25f, float Shininess = 24, Vector3? Emissive = null, Vector3? Eye = null, JollyMeshEffect Effect = JollyMeshEffect.None, float AlphaCutoff = 0, JollyPointLight? PointLight = null, JollyPointLight? SecondPointLight = null, JollyMeshShader? Shader = null, JollyHdrEnvironment? Environment = null, float EnvironmentStrength = 1);
+public sealed record JollyPbrMaterial(float Metallic = 1, float Roughness = 1, float NormalScale = 1, float OcclusionStrength = 1, Vector3 Emissive = default, JollyTexture? MetallicRoughness = null, JollyTexture? Normal = null, JollyTexture? Occlusion = null, JollyTexture? EmissiveTexture = null);
 public sealed record JollyPointLight(Vector3 Position, Vector3 Colour, float Range = 5, float Intensity = 1);
 // Shader source must implement VS and PS with the standard mesh input and constants ABI.
 public sealed record JollyMeshShader(string Source);

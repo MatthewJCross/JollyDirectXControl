@@ -153,6 +153,21 @@ namespace Jolly2DEngine.Audio
             }
         }
 
+        public void LoadSoundSamples(string name, ReadOnlySpan<float> samples, int sampleRate = 44100, int channels = 1)
+        {
+            ThrowIfDisposed();
+            ArgumentException.ThrowIfNullOrWhiteSpace(name);
+            if (sampleRate <= 0 || channels < 1 || channels > 2 || samples.IsEmpty || samples.Length % channels != 0)
+                throw new ArgumentException("Invalid PCM sample format.");
+
+            string key = Path.GetFileNameWithoutExtension(name);
+            CachedSound sound = new(key, samples.ToArray(), sampleRate, channels);
+            lock (_lock)
+            {
+                _sounds[key] = sound;
+            }
+        }
+
         public void UnloadSound(string name)
         {
             ThrowIfDisposed();
@@ -654,6 +669,13 @@ namespace Jolly2DEngine.Audio
             public string Name { get; }
             public WaveFormat WaveFormat { get; }
             public float[] AudioData { get; }
+
+            public CachedSound(string name, float[] samples, int sampleRate, int channels)
+            {
+                Name = name;
+                WaveFormat = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, channels);
+                AudioData = samples;
+            }
 
             public CachedSound(string name, string audioFileName)
             {

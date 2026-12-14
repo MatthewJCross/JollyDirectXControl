@@ -1,0 +1,33 @@
+<Window x:Class="JollyOutpost.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:dx="clr-namespace:Jolly2DEngine.Rendering.DirectX;assembly=Jolly2DEngine" Title="JollyOutpost v0.5" Width="1400" Height="800" Background="#10151C" Foreground="#E5EDF5">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12">
+            <TextBlock FontSize="26" Margin="0,0,20,0"><Run Text="Jolly" Foreground="#60E6A0"/><Run Text="Out" Foreground="#73A7FF"/><Run Text="post" Foreground="#FFD166"/></TextBlock>
+            <Button Content="Open character GLB" Click="Open_Click" Padding="12,4"/>
+            <Button Content="Open level" Click="OpenLevel_Click" Padding="12,4" Margin="8,0"/>
+            <Button Content="Reset" Click="Reset_Click" Margin="8,0" Padding="12,4"/>
+            <CheckBox x:Name="CameraCollision" Content="Camera collision" IsChecked="True" Click="CameraCollision_Click" Foreground="#E5EDF5" VerticalAlignment="Center" Margin="8,0"/>
+            <TextBlock Text="WASD · Shift run · Space jump · C camera · V overview · Right drag orbit · Wheel zoom" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,0,12,8">
+            <CheckBox x:Name="SkyEnabled" Content="Sky" IsChecked="True" Foreground="#E5EDF5" Margin="0,0,12,0"/>
+            <CheckBox x:Name="ShadowsEnabled" Content="Contact shadows" IsChecked="True" Foreground="#E5EDF5" Margin="0,0,12,0"/>
+            <CheckBox x:Name="MapShadows" Content="Shadow map" IsChecked="True" Foreground="#E5EDF5" Margin="0,0,12,0"/>
+            <Button Content="HDR lighting" Click="HdrLighting_Click" Margin="0,0,8,0"/>
+            <Button Content="Clear HDR" Click="ClearHdr_Click" Margin="0,0,8,0"/>
+            <Button Content="Sky texture" Click="SkyTexture_Click" Margin="0,0,8,0"/>
+            <TextBlock Text="Sun azimuth" VerticalAlignment="Center"/>
+            <Slider x:Name="SunAngle" Minimum="0" Maximum="360" Value="60" Width="150" Margin="8,0,16,0"/>
+            <TextBlock Text="Ambient" VerticalAlignment="Center"/>
+            <Slider x:Name="AmbientLevel" Minimum="0" Maximum="1" Value="0.72" Width="120" Margin="8,0"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,0,12,8">
+            <CheckBox x:Name="GroundDetail" Content="Ground detail" IsChecked="True" Foreground="#E5EDF5" Margin="0,0,16,0"/>
+            <TextBlock Text="Sun intensity" VerticalAlignment="Center"/>
+            <Slider x:Name="SunIntensity" Minimum="0" Maximum="1" Value="0.65" Width="120" Margin="8,0,16,0"/>
+            <TextBlock Text="Shadow strength" VerticalAlignment="Center"/>
+            <Slider x:Name="ShadowStrength" Minimum="0" Maximum="1" Value="0.55" Width="120" Margin="8,0"/>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="Stats" Margin="12"/>
+        <dx:DirectXControl x:Name="GameView"/>
+    </DockPanel>
+</Window>

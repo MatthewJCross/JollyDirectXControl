@@ -10,6 +10,7 @@ namespace Jolly2DEngine.Graphics
         public bool ExecuteTargetPassesOnce { get; init; }
         // Ordered passes are queued independently of the replaceable presentation frame.
         public bool QueueTargetPasses { get; init; }
+        public JollyDirectionalShadow? DirectionalShadow { get; init; }
         public bool ClearStencil { get; }
         public bool ClearOffscreenColour { get; }
         public bool ClearOffscreenDepth { get; }

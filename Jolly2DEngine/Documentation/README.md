@@ -99,13 +99,13 @@ These links refer to the repository-level documentation directory:
 
 | Demo | Focus |
 | --- | --- |
-| [Jolly2DEngineLab](../../Demos/Jolly2DEngineLab/) | Engine experiments and benchmark suite |
-| [Jolly2DBeamRider](../../Demos/Jolly2DBeamRider/) | Arcade gameplay |
-| [Jolly2DElite](../../Demos/Jolly2DElite/) | Space-game rendering |
-| [Jolly2DTronCycles](../../Demos/Jolly2DTronCycles/) | Light-cycle gameplay |
-| [Jolly3DDemo](../../Demos/Jolly3DDemo/) | 3D graphics |
-| [JollyAmp](../../Demos/JollyAmp/) | Audio playback and visualisation |
-| [JollyDrumMachine](../../Demos/JollyDrumMachine/) | Audio sequencing |
+| [Jolly2DEngineLab](../../Tests/Jolly2DEngineLab/) | Engine experiments and benchmark suite |
+| [Jolly2DBeamRider](../../Demos/2D/Jolly2DBeamRider/) | Arcade gameplay |
+| [Jolly2DElite](../../Demos/2D/Jolly2DElite/) | Space-game rendering |
+| [Jolly2DTronCycles](../../Demos/2D/Jolly2DTronCycles/) | Light-cycle gameplay |
+| [Jolly3DDemo](../../Demos/3D/Jolly3DDemo/) | 3D graphics |
+| [JollyAmp](../../Applications/JollyAmp/) | Audio playback and visualisation |
+| [JollyDrumMachine](../../Applications/JollyDrumMachine/) | Audio sequencing |
 
 ## Important implementation facts
 

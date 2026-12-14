@@ -1,0 +1,40 @@
+{
+  "Settings": {
+    "PlayerSpawn": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "Sky": true,
+    "Shadows": true,
+    "SunAzimuth": 60,
+    "Ambient": 0.3,
+    "Patrols": [
+      [
+        {
+          "X": -8,
+          "Y": 5
+        },
+        {
+          "X": -8,
+          "Y": 12
+        }
+      ]
+    ]
+  },
+  "Obstacles": [
+    {
+      "Minimum": {
+        "X": 5,
+        "Y": 0,
+        "Z": 5
+      },
+      "Maximum": {
+        "X": 9,
+        "Y": 3,
+        "Z": 9
+      }
+    }
+  ],
+  "Models": []
+}

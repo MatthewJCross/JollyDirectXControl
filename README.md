@@ -301,3 +301,99 @@ See [changelog](CHANGELOG.md), [2.0.0 release notes](UPDATE-2.0.0.md) and [2.0.1
 ## License
 
 No licence terms are implied by this README. Confirm the repository licence before redistribution.
+
+## GLB model preview
+
+See [Jolly3DModelDemo](Demos/3D/Jolly3DModelDemo/README.md) for the static GLB loader and viewer.
+
+### 2.2.1 GPU skinning preview
+Jolly3DModelDemo now selects GPU skinning by default; uncheck to compare CPU deformation. Uncheck Shared animation pose for staggered clip phases. The new vertex shader uses a persistent second vertex stream for joints/weights and a constant buffer for up to 128 bone and normal matrices. Larger palettes use CPU deformation. GPU draws are individual indexed draws, not GPU-skinned hardware instancing. Existing static mesh shaders are unchanged. Windows build and shader runtime testing are required. PBR remains pending.
+
+## 2.2.2 PBR preview
+GLB metallic/roughness factors and maps, normal maps (derivative tangent frame), ambient occlusion and emissive maps are supported by the built-in mesh pixel shader. Base colour and emissive maps are decoded from sRGB in the PBR shader. Direct directional GGX lighting and approximate ambient diffuse lighting are provided; no image-based lighting or shadows yet. The demo PBR checkbox selects the original lighting or PBR. Crowd counts extend to 2000; GPU skinning is retained. GPU-skinned instancing, culling and interrupted crossfade improvements are not included. Only TEXCOORD_0 and existing sampler behaviour are supported. Windows build and runtime shader compilation have not been tested.
+
+## 2.2.3 crowd batching preview
+Opaque compatible GPU-skinned draws are batched in groups of three using a constant-buffer palette (not a structured buffer). Each instance retains independent transforms and bone matrices. PBR remains enabled. Shader creation failure falls back to individual draws. Demo adds unlimited presentation and render draw count; presentation FPS may include repeated simulation frames. Frustum culling, LOD, structured buffers and crossfade interruption fixes remain pending. Windows build and shader execution not tested.
+
+## 2.2.4 preview
+Structured vertex shader bone/instance rows, up to 256 compatible draws per batch; individual GPU draw fallback on resource/shader creation failure. Optional approximate padded bind-pose frustum culling (off by default; not guaranteed for extreme animations). CSV benchmark samples 100/250/500/1000/2000 models after five seconds each, saving to Documents. Samples are snapshots, not interval averages. Existing GPU timestamp queries retained. LOD, animation throttling and interrupted crossfade fixes deferred. Windows build and shader execution not tested.
+
+### 2.2.5 adaptive LOD preview
+
+Optional GPU model LOD in Jolly3DModelDemo, disabled by default for baseline comparisons. Five screen-size bands (350/160/80/35 pixels) select cached representative-vertex clustering meshes. Clustering considers position, coarse normal and UV bins and dominant joint; retained vertices keep their original joint indices and weights. Degenerate and duplicate oriented triangles are removed. This is approximate, not an error-bounded simplifier; visual seams and silhouette changes are possible. Actual triangle counts and LOD distribution are shown; CSV includes LOD setting and submitted triangles. First use builds meshes synchronously and can briefly stall. No animation throttling or hysteresis in this preview. CPU animated meshes retain full detail. Fixed Vortice PS resource slot uint cast. Windows build and rendering not tested here.
+
+## 2.3.0 game framework preview
+
+New Jolly3DGameDemo (Release x64): WASD, Shift, Space, C, right drag and wheel. Starts with a cube player; Open character GLB loads a Y-up character and chooses clips containing idle/walk/run. Models without idle use bind pose. Terrain uses a sampled heightfield and triangle-consistent height queries. Character collision uses axis-aligned boxes and simple gravity, not a full physics solver. Camera obstacle avoidance, scene manager, shadows, skybox, NPCs and raycasting are not included yet. Keyboard polling is scoped to the active demo window to work with the WinForms render host. Existing renderer remains unchanged. Windows compilation/runtime not verified.
+
+### 2.3.1 – Scene and patrol preview
+Adds JollyScene3D, slab-based obstacle raycasts, six waypoint patrol agents with independent animation controllers, and optional third-person camera collision against expanded obstacle bounds and sampled terrain. The demo status shows the camera ray hit distance. Patrols are waypoint-based, not navmesh pathfinding; raycasts cover obstacle AABBs only, not terrain or mesh triangles. NPCs do not collide with one another. Shadows and skyboxes remain pending. Windows build and runtime not tested.
+
+
+## 2.3.2 environment preview
+JollyEnvironment3D adds a procedural gradient sky, directional and ambient lighting controls, and approximate terrain-following contact shadows. The game demo exposes toggles and sun azimuth/ambient sliders. Contact shadows are translucent terrain patches, not shadow maps; no mesh occlusion, skybox textures or image-based lighting are implemented. Windows build and visual validation pending.
+
+## 2.3.3 directional shadow preview
+
+JollyRenderFrame.DirectionalShadow opts the main mesh pass into a 2048-square directional shadow map. JollyDirectionalShadow.Create builds an orthographic light camera; bias and strength are configurable. The renderer writes light-space depth to an R32 float target with a separate depth stencil, then samples it with nine-tap PCF in the built-in lit and PBR shaders. Existing skeletal and crowd vertex shaders are reused. Set CastShadow=false on sky or other excluded meshes. Blended and custom shader meshes are excluded from casting. The demo offers a Shadow map checkbox; turn it off to use contact shadows. Fixed scene-centred coverage, no cascades, no automatic contact fallback on resource creation failure, and no hidden first-person player shadow. Extra shadow pass adds GPU work. Windows build and HLSL runtime validation not performed.
+
+## 2.4.0 preview
+
+Adds optional equirectangular PNG/JPEG sky textures, four-connected A* navigation for patrol agents, capsule/box horizontal collision and ray/triangle query, JSON obstacle layouts, and a standalone top-down Jolly3DLevelEditor. Open saved layouts using Open level in Jolly3DGameDemo. The editor places fixed-size buildings on the demo terrain; it is not a full 3D viewport editor. Navigation is grid-based, not a polygon navmesh. HDR/IBL, rigid-body dynamics, full mesh picking, cascaded shadows and animation LOD transitions are not implemented. Windows build and runtime validation remain outstanding.
+
+## 2.4.1 development preview
+
+Added `JollyPhysicsWorld3D` and `JollyRigidBody3D`, with fixed 120 Hz stepping, gravity, axis-aligned box contact resolution, mass-weighted impulses, friction and restitution. `JollyScene3D.Physics` advances with scene updates. Add bodies to `Physics.Bodies`; position is the box centre and mass zero denotes a static body. This is a translational discrete solver, not rotational rigid-body physics. No demo rendering or editor integration yet. HDR/IBL, cascaded shadows, polygon navmesh, animation optimisation and full 3D editor remain outstanding. Windows build/runtime not verified.
+
+### 2.4.1 physics and navigation integration update
+
+In Jolly3DGameDemo press B to drop a dynamic box above the player (maximum 128). Boxes render in the main scene and shadow pass. Loading a level clears the boxes. Diagnostics show body count and combined scene simulation time. The physics broad phase uses sweep-and-prune; NPCs have local separation steering, not guaranteed collision avoidance. The remaining HDR/IBL, cascaded shadows, polygon navigation, rotational physics, animation/LOD and full 3D editor work is not included. Windows compilation and runtime testing are required.
+
+## 2.4.1 animation and navigation preview
+
+NPC pose evaluation is cached at distance-dependent rates (full, 30, 15 and 8 Hz); animation clocks continue advancing. Screen-space mesh LOD uses 15% hysteresis. Grid routes are simplified using radius-expanded obstacle segment tests. No polygon navmesh or blended geometry transitions yet. Windows build and runtime not tested.
+
+### 2.4.1 HDR lighting preview
+Load a modern scanline-RLE Radiance .hdr panorama using HDR lighting in Jolly3DGameDemo. Clear HDR restores previous lighting. The loader projects linear HDR radiance into six cosine-weighted directional lobes; PBR uses these for diffuse illumination and approximate roughness-dependent specular reflections with Reinhard tone mapping. This is low-frequency lighting, not a full-resolution reflection map or prefiltered cubemap. The sky texture remains independently selected. Cascaded shadows are not implemented in this update. Windows/HLSL compilation remains untested.
+
+## 2.4.1 rotational and polygon navigation preview
+
+Physics bodies now expose quaternion orientation, angular velocity, box inverse inertia and off-centre impulses. The game demo renders rotating boxes. Collision response still uses enclosing AABBs and does not solve angular contact impulses. JollyPolygonNavigation provides A* over supplied convex polygons with reversed shared edges; automatic mesh generation, portal funneling and NPC integration are not included. Cascaded shadows, prefiltered HDR cubemaps, blended LOD and the interactive 3D editor remain outstanding. Windows build and runtime tests have not been performed.
+
+### Rendering preview (2.4.1)
+- Three nested player-centred directional shadow maps (12, 28 and 64 unit half-extents), with PCF and overlap blending. Not camera-frustum-fitted CSM.
+- Floating-point HDR panorama with CPU box-filter mip chain and roughness-dependent reflection sampling. Not GGX-prefiltered cubemaps; six-lobe fallback retained.
+- NPC LOD transitions use complementary screen-space dithering over 250 ms; one LOD casts shadows at a time. Temporary extra geometry during transition.
+- Windows build, HLSL compilation and visual testing required.
+
+### 2.4.1 navigation and editor preview
+NPCs now request cached rectangular polygon routes generated around radius-expanded obstacle footprints, with grid fallback for large layouts or failed routes. The editor now uses a WPF perspective viewport with orbit, zoom, box picking, numeric position/size editing and compatible JSON saving. It does not yet support GLB placement, rotation, or DirectX editor rendering. Windows build/runtime not tested.
+
+## 2.5.0 editor preview
+The editor now hosts the engine DirectXControl, with scene hierarchy, inspector, asset preview browser, orbit/orthographic views, box picking, drag move/scale, snapping, undo/redo, and environment preview controls. JSON remains the existing obstacle-only format; GLB previews and environment settings are not persisted. Rotation, gizmos, terrain editing, play mode and full scene serialization remain pending. Build and runtime validation require Windows.
+
+## Procedural sound effects (2.6.0 preview)
+
+Run Demos/Audio/JollySoundEffectsDemo in Release x64. The original Sfxr editor uses engine synthesis and playback, retains SFS parameter files and WAV export.
+
+```csharp
+using Jolly2DEngine.Audio.SoundEffects;
+
+using Jolly2DSoundEffects effects = new();
+effects.Generate("PlayerLaser", JollySoundEffectPreset.Laser);
+effects.Play("PlayerLaser");
+```
+
+Generate once and play repeatedly. Keep the service alive for the duration of gameplay. An existing JollyAudioManager can be passed to the constructor; StopAll then stops all effects on that manager. Cache and Generate accept volume, pitch and pan (baked into cached samples). ImportWave loads an existing audio file. Use CreatePreset and Mutate to generate variations. The service is intended for use from one game/UI thread. The demo uses a project reference for in-solution builds; external applications can reference the built engine DLL with its dependencies. Windows build and audio playback have not been tested here.
+
+## 2.8.0 release candidate
+See [release notes and testing guide](RELEASE-2.8.0.md).
+
+
+## Repository layout
+
+- `Jolly2DEngine/` — engine library.
+- `Demos/2D/`, `Demos/3D/`, `Demos/Audio/` — showcase projects.
+- `Applications/` — JollyAmp and JollyDrumMachine.
+- `Editors/` — 2D and 3D editors.
+- `Tests/` — test and benchmark projects, including standalone NativeInterop.

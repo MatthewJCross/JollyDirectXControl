@@ -185,6 +185,8 @@ namespace Jolly2DEngine.Core
                     _gameLoopFpsFrameCount = 0;
                 }
 
+                Input.Update();
+
                 using (JollyDiagnosticScope updateProfile = Diagnostics.MeasureUpdate())
                 {
                     using (JollyProfileScope profile = new(_profileScenes))
