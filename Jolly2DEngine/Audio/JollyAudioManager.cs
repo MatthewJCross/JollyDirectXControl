@@ -390,7 +390,7 @@ namespace Jolly2DEngine.Audio
             source = new PlaybackRateSampleProvider(source, _musicSpeed);
 
             _musicOutput = new WaveOut();
-            _musicOutput.Init(new SampleToWaveProvider(source));
+            _musicOutput.Init(source);
 
             if (play || pause)
             {

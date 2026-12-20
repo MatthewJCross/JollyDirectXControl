@@ -16,7 +16,7 @@
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
 
 		<PackageId>Jolly2DEngine</PackageId>
-		<Version>2.8.0-rc.1</Version>
+		<Version>2.8.0-rc.3</Version>
 		<AssemblyVersion>2.8.0.0</AssemblyVersion>
 		<FileVersion>2.8.0.0</FileVersion>
 		<InformationalVersion>$(Version)</InformationalVersion>

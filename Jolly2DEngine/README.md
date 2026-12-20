@@ -75,3 +75,11 @@ effects.Play("PlayerLaser");
 ```
 
 Generate once and play repeatedly. Keep the service alive for the duration of gameplay. An existing JollyAudioManager can be passed to the constructor; StopAll then stops all effects on that manager. Cache and Generate accept volume, pitch and pan (baked into cached samples). ImportWave loads an existing audio file. Use CreatePreset and Mutate to generate variations. The service is intended for use from one game/UI thread. The demo uses a project reference for in-solution builds; external applications can reference the built engine DLL with its dependencies. Windows build and audio playback have not been tested here.
+
+## Reusable audio controls
+
+- `JollyRotaryControl`: bindable range, logarithmic mapping, snapping and reset.
+- `JollyPianoKeyboard`: configurable MIDI note range, mouse/computer keyboard input,
+  note events and MVVM note commands.
+
+Both use the `Jolly2DEngine.Controls` namespace and are independent of DirectX.

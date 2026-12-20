@@ -15,6 +15,12 @@
     </Project>
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="Tests/JollyAudioDspChecks/JollyAudioDspChecks.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="Tests/JollyControlsChecks/JollyControlsChecks.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="Tests/Jolly2DEngineLab/Jolly2DEngineLab.csproj" Id="46fd5624-2453-4e3c-959f-27462b39cf27">
       <Platform Project="x64" />
     </Project>
@@ -51,6 +57,9 @@
     </Project>
   </Folder>
   <Folder Name="/Demos/Audio/">
+    <Project Path="Demos/Audio/JollyControlsDemo/JollyControlsDemo.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="Demos/Audio/JollySoundEffectsDemo/JollySoundEffectsDemo.csproj">
       <Platform Project="x64" />
     </Project>

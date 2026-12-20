@@ -397,3 +397,20 @@ See [release notes and testing guide](RELEASE-2.8.0.md).
 - `Applications/` — JollyAmp and JollyDrumMachine.
 - `Editors/` — 2D and 3D editors.
 - `Tests/` — test and benchmark projects, including standalone NativeInterop.
+
+## Reusable audio controls
+
+Jolly2DEngine includes `Jolly2DEngine.Controls.JollyRotaryControl` and
+`Jolly2DEngine.Controls.JollyPianoKeyboard`, with WPF dependency properties,
+MVVM bindings, configurable rendering and standard MIDI note events. They are
+independent of DirectX and can be used by standalone WPF synth applications.
+See [Audio controls guide](Jolly2DEngine/Documentation/AUDIO_CONTROLS_GUIDE.md).
+Run `Demos/Audio/JollyControlsDemo` for an interactive test tone and control demo,
+or `Tests/JollyControlsChecks` for Windows smoke checks.
+
+## Shared audio DSP (2.8.0 RC3)
+
+Added reusable stereo effect processing, multi-slot effect racks, filters, signed
+envelopes, envelope curves and LFOs under `Jolly2DEngine.Audio.Dsp`. Existing
+audio APIs remain supported. See [the audio DSP guide](Jolly2DEngine/Documentation/AUDIO_DSP_GUIDE.md)
+and the `Tests/JollyAudioDspChecks` console project.
