@@ -1,5 +1,13 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace JollyCodeStudio
 {
@@ -11,7 +19,70 @@ namespace JollyCodeStudio
             InitializeTemplateServices();
             Workspace.AboutRequested += (_, _) => About(this, new RoutedEventArgs());
             Workspace.RestoreWorkspace();
+
+            // Listen on the workspace too: its editor may mark drag events handled.
+            AllowDrop = true;
+            Workspace.AllowDrop = true;
+            AddHandler(DragDrop.PreviewDragEnterEvent, new DragEventHandler(OnFileDragOver), true);
+            AddHandler(DragDrop.PreviewDragOverEvent, new DragEventHandler(OnFileDragOver), true);
+            AddHandler(DragDrop.PreviewDropEvent, new DragEventHandler(OnFileDrop), true);
+            Workspace.AddHandler(DragDrop.PreviewDragEnterEvent, new DragEventHandler(OnFileDragOver), true);
+            Workspace.AddHandler(DragDrop.PreviewDragOverEvent, new DragEventHandler(OnFileDragOver), true);
+            Workspace.AddHandler(DragDrop.PreviewDropEvent, new DragEventHandler(OnFileDrop), true);
+
             Closing += (_, _) => Workspace.SaveWorkspace();
+        }
+
+        private void OnFileDragOver(object sender, DragEventArgs e)
+        {
+            e.Effects = e.Data.GetDataPresent(DataFormats.FileDrop)
+                ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private void OnFileDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is not string[] paths)
+            {
+                return;
+            }
+            e.Handled = true;
+            int opened = 0;
+            int failed = 0;
+            foreach (string item in paths)
+            {
+                try
+                {
+                    if (File.Exists(item))
+                    {
+                        Workspace.LoadFile(item);
+                        opened++;
+                    }
+                    else if (Directory.Exists(item))
+                    {
+                        // Existing workspace Explorer list, not an invented OpenFolder(string) API.
+                        if (Workspace.FindName("Files") is System.Windows.Controls.ListBox files)
+                        {
+                            files.ItemsSource = Directory.GetFiles(item);
+                            opened++;
+                        }
+                        else
+                        {
+                            failed++;
+                        }
+                    }
+                    else
+                    {
+                        failed++;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failed++;
+                    System.Diagnostics.Debug.WriteLine($"Dropped item '{item}' failed: {ex}");
+                }
+            }
+            Workspace.SetStatus($"Opened {opened} dropped item(s)" + (failed > 0 ? $"; {failed} failed." : "."));
         }
 
         private void InitializeTemplateServices()
@@ -24,7 +95,6 @@ namespace JollyCodeStudio
             Closed += (_, _) => Services.StatusService.Changed -= UpdateStatus;
         }
 
-        #region Window Commands
         private void CommandBinding_CanExecute(object sender, CanExecuteRoutedEventArgs e)
         {
             e.CanExecute = true;
@@ -50,9 +120,7 @@ namespace JollyCodeStudio
         {
             SystemCommands.RestoreWindow(this);
         }
-        #endregion
 
-        #region Window State
         private void MainWindow_StateChanged(object? sender, EventArgs e)
         {
             UpdateWindowButtons();
@@ -71,9 +139,7 @@ namespace JollyCodeStudio
                 RestoreButton.Visibility = Visibility.Collapsed;
             }
         }
-        #endregion
 
-        #region Status Bar
         public void SetStatus(string message)
         {
             if (!Dispatcher.CheckAccess())
@@ -84,9 +150,9 @@ namespace JollyCodeStudio
 
             Workspace.SetStatus(message);
         }
-        #endregion
 
         private void ShowLog(object sender, RoutedEventArgs e) => Services.LogViewer.Show(this);
+
         private void UpdateStatus(string message, double? progress)
         {
             Workspace.SetStatus(message, progress);

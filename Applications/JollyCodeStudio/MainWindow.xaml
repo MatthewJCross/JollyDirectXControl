@@ -4,6 +4,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:workspace="clr-namespace:Jolly2DEngine.Controls.JollyCodeWorkspace;assembly=Jolly2DEngine"
         xmlns:jolly="clr-namespace:Jolly2DEngine.Controls.JollyCodeEditor;assembly=Jolly2DEngine"
+        xmlns:markdown="clr-namespace:Jolly2DEngine.Controls.JollyMarkdown;assembly=Jolly2DEngine"
         Title="JollyCodeStudio" Width="1200" Height="800" MinWidth="700" MinHeight="400" WindowStyle="None" ResizeMode="CanResize" Background="#10151C" Foreground="#E5EDF5" FontFamily="Segoe UI" Icon="pack://application:,,,/JollyCodeStudio;component/Resources/App.ico">
 
     <WindowChrome.WindowChrome>

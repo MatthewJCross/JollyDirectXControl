@@ -8,12 +8,48 @@
     ".NETCoreApp,Version=v10.0": {
       "Jolly2DEngine/2.8.0-rc.3": {
         "dependencies": {
+          "Markdig": "0.41.3",
+          "Microsoft.Web.WebView2": "1.0.3595.46",
           "NAudio": "3.3.0",
           "Vortice.DXGI": "3.8.1",
-          "Vortice.Direct3D11": "3.8.1"
+          "Vortice.Direct3D11": "3.8.1",
+          "Microsoft.Web.WebView2.Core": "1.0.3595.46",
+          "Microsoft.Web.WebView2.WinForms": "1.0.3595.46",
+          "Microsoft.Web.WebView2.Wpf": "1.0.3595.46"
         },
         "runtime": {
           "Jolly2DEngine.dll": {}
+        }
+      },
+      "Markdig/0.41.3": {
+        "runtime": {
+          "lib/net9.0/Markdig.dll": {
+            "assemblyVersion": "0.41.0.0",
+            "fileVersion": "0.41.3.0",
+            "localPath": "Markdig.dll"
+          }
+        }
+      },
+      "Microsoft.Web.WebView2/1.0.3595.46": {
+        "runtimeTargets": {
+          "runtimes/win-arm64/native/WebView2Loader.dll": {
+            "rid": "win-arm64",
+            "assetType": "native",
+            "fileVersion": "1.0.3595.46",
+            "localPath": "runtimes/win-arm64/native/WebView2Loader.dll"
+          },
+          "runtimes/win-x64/native/WebView2Loader.dll": {
+            "rid": "win-x64",
+            "assetType": "native",
+            "fileVersion": "1.0.3595.46",
+            "localPath": "runtimes/win-x64/native/WebView2Loader.dll"
+          },
+          "runtimes/win-x86/native/WebView2Loader.dll": {
+            "rid": "win-x86",
+            "assetType": "native",
+            "fileVersion": "1.0.3595.46",
+            "localPath": "runtimes/win-x86/native/WebView2Loader.dll"
+          }
         }
       },
       "NAudio/3.3.0": {
@@ -158,6 +194,30 @@
             "localPath": "Vortice.Mathematics.dll"
           }
         }
+      },
+      "Microsoft.Web.WebView2.Core/1.0.3595.46": {
+        "runtime": {
+          "Microsoft.Web.WebView2.Core.dll": {
+            "assemblyVersion": "1.0.3595.46",
+            "fileVersion": "1.0.3595.46"
+          }
+        }
+      },
+      "Microsoft.Web.WebView2.WinForms/1.0.3595.46": {
+        "runtime": {
+          "Microsoft.Web.WebView2.WinForms.dll": {
+            "assemblyVersion": "1.0.3595.46",
+            "fileVersion": "1.0.3595.46"
+          }
+        }
+      },
+      "Microsoft.Web.WebView2.Wpf/1.0.3595.46": {
+        "runtime": {
+          "Microsoft.Web.WebView2.Wpf.dll": {
+            "assemblyVersion": "1.0.3595.46",
+            "fileVersion": "1.0.3595.46"
+          }
+        }
       }
     }
   },
@@ -166,6 +226,20 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
+    },
+    "Markdig/0.41.3": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-i3vSTyGpBGWbJB04aJ3cPJs0T3BV2e1nduW3EUHK/i+xUupYbym75iZPss/XjqhS5JlBErwQYnx7ofK3Zcsozg==",
+      "path": "markdig/0.41.3",
+      "hashPath": "markdig.0.41.3.nupkg.sha512"
+    },
+    "Microsoft.Web.WebView2/1.0.3595.46": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-j+yzqAKwC8Zn+3FL5XJxm6N0Rh5iDqTANBfFaYvnjyRpbpqt3qkpFcqMWLjqEBGiWEClh3zLCkJINwRUcr1KxQ==",
+      "path": "microsoft.web.webview2/1.0.3595.46",
+      "hashPath": "microsoft.web.webview2.1.0.3595.46.nupkg.sha512"
     },
     "NAudio/3.3.0": {
       "type": "package",
@@ -250,6 +324,21 @@
       "sha512": "sha512-I+ctNBG8qLWRlaQgLRiS08HZTiuTdvlrYhrxp5B7uOJHD0QQaDxRfrV0cq4xxKyj+9+jqJZMy28l/NwvsgyVlQ==",
       "path": "vortice.mathematics/2.0.0",
       "hashPath": "vortice.mathematics.2.0.0.nupkg.sha512"
+    },
+    "Microsoft.Web.WebView2.Core/1.0.3595.46": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Web.WebView2.WinForms/1.0.3595.46": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Microsoft.Web.WebView2.Wpf/1.0.3595.46": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
     }
   }
 }

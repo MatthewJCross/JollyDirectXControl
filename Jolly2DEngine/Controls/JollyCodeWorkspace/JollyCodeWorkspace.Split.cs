@@ -205,6 +205,10 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             {
                 return;
             }
+            if (IsMarkdownDocument)
+            {
+                horizontal = false;
+            }
             var primary = EditorView.Editor;
             var secondary = SecondEditorView.Editor;
             if (!splitOpen)
@@ -223,10 +227,21 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             splitOpen = true;
             splitHorizontal = horizontal;
             ConfigureSplitLayout();
-            SecondEditorView.Visibility = Visibility.Visible;
+            bool markdown = IsMarkdownDocument;
+            SecondEditorView.Visibility = markdown ? Visibility.Collapsed : Visibility.Visible;
+            MarkdownPreviewFrame.Visibility = markdown ? Visibility.Visible : Visibility.Collapsed;
+            if (markdown)
+            {
+                MarkdownPreview.BaseUri = GetMarkdownBaseUri();
+                MarkdownPreview.MarkdownText = EditorView.Editor.Document.ToString();
+            }
             SplitDivider.Visibility = Visibility.Visible;
             SplitButton.Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(54, 85, 121));
-            secondary.Focus();
+            if (!markdown)
+            {
+                secondary.Focus();
+            }
+            UpdateMarkdownPreviewWidth();
             SynchronizeScroll(false, true);
         }
 
@@ -242,11 +257,40 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             TextPaneGrid.RowDefinitions[1].Height = splitHorizontal ? divider : zero;
             TextPaneGrid.RowDefinitions[2].Height = splitHorizontal ? star : zero;
             Grid.SetColumn(SecondEditorView, splitHorizontal ? 0 : 2);
+            Grid.SetColumn(MarkdownPreviewFrame, splitHorizontal ? 0 : 2);
+            Grid.SetRow(MarkdownPreviewFrame, splitHorizontal ? 2 : 0);
             Grid.SetRow(SecondEditorView, splitHorizontal ? 2 : 0);
             Grid.SetColumn(SplitDivider, splitHorizontal ? 0 : 1);
             Grid.SetRow(SplitDivider, splitHorizontal ? 1 : 0);
             SplitDivider.ResizeDirection = splitHorizontal ? GridResizeDirection.Rows : GridResizeDirection.Columns;
             SplitDivider.ResizeBehavior = GridResizeBehavior.PreviousAndNext;
+            UpdateMarkdownPreviewWidth();
+        }
+
+        private void TextPaneGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateMarkdownPreviewWidth();
+        }
+
+        private void UpdateMarkdownPreviewWidth()
+        {
+            if (!splitOpen || !IsMarkdownDocument || splitHorizontal)
+            {
+                MarkdownPreviewFrame.MaxWidth = double.PositiveInfinity;
+                return;
+            }
+
+            double available = TextPaneGrid.ActualWidth;
+            if (available <= 5)
+            {
+                return;
+            }
+
+            // Prevent WebView2's desired size from widening its star column.
+            // Use the allocated right-column width after Grid layout, allowing
+            // users to resize the panes with the existing splitter.
+            double allocated = TextPaneGrid.ColumnDefinitions[2].ActualWidth;
+            MarkdownPreviewFrame.MaxWidth = allocated > 0 ? allocated : System.Math.Max(0, (available - 5) / 2);
         }
 
         private void CloseSplitCore()
@@ -268,6 +312,7 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             secondPaneActive = false;
             splitOpen = false;
             SecondEditorView.Visibility = Visibility.Collapsed;
+            MarkdownPreviewFrame.Visibility = Visibility.Collapsed;
             SplitDivider.Visibility = Visibility.Collapsed;
             SecondEditorView.Editor.AttachDocument(new CodeDocument());
             TextPaneGrid.ColumnDefinitions[1].Width = new GridLength(0);

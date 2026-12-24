@@ -20,6 +20,12 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<!-- Runtime dependencies of the precompiled Jolly2DEngine Markdown controls. -->
+		<PackageReference Include="Markdig" Version="0.41.3" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3595.46" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<Reference Include="Jolly2DEngine">
 			<HintPath>Libraries\Jolly2DEngine.dll</HintPath>
 			<Private>true</Private>

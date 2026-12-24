@@ -5,10 +5,7 @@ namespace Jolly2DEngine.Audio.Dsp
         private readonly double[] data;
         private int position;
 
-        public JollyDelayLine(int size)
-        {
-            data = new double[size];
-        }
+        public JollyDelayLine(int size) => data = new double[size];
 
         public double Read(double delay)
         {

@@ -16,6 +16,15 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
     public partial class JollyCodeWorkspace : System.Windows.Controls.UserControl
     {
         public Jolly2DEngine.Controls.JollyCodeEditor.JollyCodeEditor Editor => secondPaneActive ? SecondEditorView.Editor : EditorView.Editor;
+        // Public Markdown integration API; the workspace retains ownership of its tabs.
+        public string? ActiveFilePath => path;
+        public bool IsMarkdownDocument => path != null &&
+            (path.EndsWith(".md", StringComparison.OrdinalIgnoreCase) ||
+             path.EndsWith(".markdown", StringComparison.OrdinalIgnoreCase) ||
+             path.EndsWith(".mdown", StringComparison.OrdinalIgnoreCase));
+        public string ActiveDocumentText => Editor.Document.ToString();
+        public event EventHandler? ActiveDocumentContentChanged;
+        public event EventHandler? ActiveDocumentChanged;
         private string? path;
         private bool dirty, updating;
         private bool switching;
@@ -34,6 +43,10 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             public override string ToString() => (Path == null ? "Untitled" : System.IO.Path.GetFileName(Path)) + (Dirty ? " *" : "");
         }
         private TabState? activeTab;
+        private readonly System.Windows.Threading.DispatcherTimer markdownRefreshTimer = new()
+        {
+            Interval = TimeSpan.FromMilliseconds(220)
+        };
 
         private void StoreTab()
         {
@@ -70,6 +83,8 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             ApplyView();
             switching = false;
             Refresh();
+            UpdateMarkdownFormattingBar();
+            ActiveDocumentChanged?.Invoke(this, EventArgs.Empty);
         }
 
         private void AddTab(TabState tab)
@@ -94,6 +109,29 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
             }
         }
 
+        private void CloseTabFromButton(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (sender is not System.Windows.Controls.Button button || button.Tag is not TabState target)
+            {
+                return;
+            }
+            if (target == activeTab)
+            {
+                CloseTab(sender, e);
+                return;
+            }
+            if (target.Dirty && MessageBox.Show("Discard unsaved changes in " + target + "?", "Code workspace", MessageBoxButton.YesNo) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+            if (target == splitTab)
+            {
+                CloseSplitCore();
+            }
+            Tabs.Items.Remove(target);
+        }
+
         private void ToggleWhitespace(object sender, RoutedEventArgs e)
         {
             Editor.ShowWhitespace = !Editor.ShowWhitespace;
@@ -103,8 +141,28 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
         public JollyCodeWorkspace()
         {
             InitializeComponent();
+            InitializeMarkdownImageDrop();
+            PreviewKeyDown += (_, args) =>
+            {
+                if (args.Key == System.Windows.Input.Key.F &&
+                    System.Windows.Input.Keyboard.Modifiers ==
+                    (System.Windows.Input.ModifierKeys.Control | System.Windows.Input.ModifierKeys.Shift))
+                {
+                    ShowFileGrep();
+                    args.Handled = true;
+                }
+            };
             InitializeHex();
             InitializeSplit();
+            markdownRefreshTimer.Tick += (_, _) =>
+            {
+                markdownRefreshTimer.Stop();
+                if (splitOpen && IsMarkdownDocument)
+                {
+                    MarkdownPreview.BaseUri = GetMarkdownBaseUri();
+                    MarkdownPreview.MarkdownText = EditorView.Editor.Document.ToString();
+                }
+            };
             
 
             Editor.LoadDefaultLanguages();
@@ -158,6 +216,12 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
                 if (activeTab != null) activeTab.Bytes = null;
                 dirty = true;
                 Refresh();
+                if (splitOpen && IsMarkdownDocument)
+                {
+                    markdownRefreshTimer.Stop();
+                    markdownRefreshTimer.Start();
+                }
+                ActiveDocumentContentChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
@@ -226,6 +290,7 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
                 Tabs.SelectedIndex = selected;
                 switching = false;
             }
+            UpdateMarkdownFormattingBar();
             updating = false;
         }
 

@@ -3,13 +3,49 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:jolly="clr-namespace:Jolly2DEngine.Controls.JollyCodeEditor"
     xmlns:hex="clr-namespace:Jolly2DEngine.Controls.JollyHexEditor"
-    Background="#10151C" Foreground="#E5EDF5" FontFamily="Segoe UI">
+    xmlns:markdown="clr-namespace:Jolly2DEngine.Controls.JollyMarkdown"
+    Background="#10151C" Foreground="#E5EDF5" FontFamily="Segoe UI" ClipToBounds="True">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="WorkspaceTheme.xaml"/>
                 <ResourceDictionary Source="EditorIcons.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="StudioTabItemStyle" TargetType="ListBoxItem">
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="0"/>
+                <Setter Property="Background" Value="#202C3A"/>
+                <Setter Property="Foreground" Value="#B7C7D8"/>
+                <Setter Property="BorderThickness" Value="0,0,1,0"/>
+                <Setter Property="BorderBrush" Value="#354557"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="TabBorder" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" Padding="11,5,8,5">
+                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="TabBorder" Property="Background" Value="#182A3A"/>
+                                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="#69A8FF"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                    <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,2,1,0"/>
+                                </Trigger>
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsMouseOver" Value="True"/>
+                                        <Condition Property="IsSelected" Value="False"/>
+                                    </MultiTrigger.Conditions>
+                                    <Setter TargetName="TabBorder" Property="Background" Value="#2A3A4B"/>
+                                </MultiTrigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
         </ResourceDictionary>
     </UserControl.Resources>
     <DockPanel>
@@ -45,12 +81,47 @@
                 <MenuItem Header="Toggle Text / Hex" Click="ViewHex"/>
                 <MenuItem Header="Open file as hex" Click="OpenHex"/>
                 <MenuItem Header="New binary file" Click="NewHex"/>
-                <MenuItem Header="Find and replace in files" Click="FindInFiles"/>
+                <MenuItem Header="File Grep..." InputGestureText="Ctrl+Shift+F" Click="FindInFiles"/>
                 <Separator/>
                 <MenuItem Header="Default editor colours" Click="DefaultAppearance"/>
                 <MenuItem Header="High contrast editor colours" Click="ContrastAppearance"/>
                 <MenuItem Header="Larger editor font" Click="LargerFont"/>
                 <MenuItem Header="Smaller editor font" Click="SmallerFont"/>
+            </MenuItem>
+            <MenuItem x:Name="MarkdownMenu" Header="_Markdown" Visibility="Collapsed">
+                <MenuItem Header="Headings">
+                    <MenuItem Header="Heading 1" Tag="H1" Click="MarkdownFormatMenu"/>
+                    <MenuItem Header="Heading 2" Tag="H2" Click="MarkdownFormatMenu"/>
+                    <MenuItem Header="Heading 3" Tag="H3" Click="MarkdownFormatMenu"/>
+                    <MenuItem Header="Heading 4" Tag="H4" Click="MarkdownFormatMenu"/>
+                    <MenuItem Header="Heading 5" Tag="H5" Click="MarkdownFormatMenu"/>
+                    <MenuItem Header="Heading 6" Tag="H6" Click="MarkdownFormatMenu"/>
+                </MenuItem>
+                <MenuItem Header="Bold" Tag="Bold" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Italic" Tag="Italic" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Link" Tag="Link" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Bulleted list" Tag="Bullet" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Numbered list" Tag="Number" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Blockquote" Tag="Quote" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Heading 4" Tag="H4" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Heading 5" Tag="H5" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Heading 6" Tag="H6" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Strikethrough" Tag="Strike" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Task list" Tag="Task" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Code block" Tag="CodeBlock" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Table" Tag="Table" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Image" Tag="Image" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Footnote" Tag="Footnote" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Reference link" Tag="Reference" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Autolink" Tag="Autolink" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Definition list" Tag="Definition" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Abbreviation" Tag="Abbreviation" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Superscript" Tag="Super" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Subscript" Tag="Sub" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Emoji shortcode" Tag="Emoji" Click="MarkdownFormatMenu"/>
+                <MenuItem Header="Underline (HTML)" Tag="Underline" Click="MarkdownFormatMenu"/>
+                <Separator/>
+                <MenuItem Header="Export to PDF..." Click="MarkdownExportPdf"/>
             </MenuItem>
             <MenuItem Header="_Code">
                 <MenuItem Header="Document outline" Click="ShowOutline"/>
@@ -102,6 +173,31 @@
                 <Button Style="{StaticResource EditorToolButton}" Click="UncommentCode" ToolTip="Uncomment selection (Ctrl+U)" AutomationProperties.Name="Uncomment selection"><Image Width="20" Height="20" Source="{StaticResource IconUncommentCode}"/></Button>
                 <Button Style="{StaticResource EditorToolButton}" Click="ToggleIndentationGuides" ToolTip="Toggle indentation guides" AutomationProperties.Name="Toggle indentation guides"><Image Width="20" Height="20" Source="{StaticResource IconIndentGuides}"/></Button>
                 <Button Style="{StaticResource EditorToolButton}" Click="ToggleAlternateLines" ToolTip="Toggle alternating line backgrounds" AutomationProperties.Name="Toggle alternating line backgrounds"><Image Width="20" Height="20" Source="{StaticResource IconAlternateLines}"/></Button>
+            </WrapPanel>
+        </Border>
+        <!-- Only visible while a Markdown document is active. -->
+        <Border x:Name="MarkdownFormattingBar" DockPanel.Dock="Top" Visibility="Collapsed"
+                Background="#243244" BorderBrush="#415369" BorderThickness="0,0,0,1" Padding="6,3">
+            <WrapPanel Orientation="Horizontal">
+                <Button Content="H1" Tag="H1" Click="MarkdownFormat" ToolTip="Heading 1" Padding="8,3" Margin="2"/>
+                <Button Content="H2" Tag="H2" Click="MarkdownFormat" ToolTip="Heading 2" Padding="8,3" Margin="2"/>
+                <Button Content="H3" Tag="H3" Click="MarkdownFormat" ToolTip="Heading 3" Padding="8,3" Margin="2"/>
+                <Button Content="H4" Tag="H4" Click="MarkdownFormat" ToolTip="Heading 4" Padding="8,3" Margin="2"/>
+                <Button Content="H5" Tag="H5" Click="MarkdownFormat" ToolTip="Heading 5" Padding="8,3" Margin="2"/>
+                <Button Content="H6" Tag="H6" Click="MarkdownFormat" ToolTip="Heading 6" Padding="8,3" Margin="2"/>
+                <Button Content="B" Tag="Bold" Click="MarkdownFormat" ToolTip="Bold" FontWeight="Bold" Padding="9,3" Margin="2"/>
+                <Button Content="I" Tag="Italic" Click="MarkdownFormat" ToolTip="Italic" FontStyle="Italic" Padding="9,3" Margin="2"/>
+                <Button Content="Link" Tag="Link" Click="MarkdownFormat" ToolTip="Insert link" Padding="8,3" Margin="2"/>
+                <Button Content="• List" Tag="Bullet" Click="MarkdownFormat" ToolTip="Bulleted list" Padding="8,3" Margin="2"/>
+                <Button Content="1. List" Tag="Number" Click="MarkdownFormat" ToolTip="Numbered list" Padding="8,3" Margin="2"/>
+                <Button Content="❝ Quote" Tag="Quote" Click="MarkdownFormat" ToolTip="Blockquote" Padding="8,3" Margin="2"/>
+                <Button Content="Code" Tag="Code" Click="MarkdownFormat" ToolTip="Inline code or fenced code block" Padding="8,3" Margin="2"/>
+                <Button Content="~~S~~" Tag="Strike" Click="MarkdownFormat" ToolTip="Strikethrough" Padding="8,3" Margin="2"/>
+                <Button Content="☑ Task" Tag="Task" Click="MarkdownFormat" ToolTip="Task list" Padding="8,3" Margin="2"/>
+                <Button Content="Table" Tag="Table" Click="MarkdownFormat" ToolTip="Table" Padding="8,3" Margin="2"/>
+                <Button Content="Image" Tag="Image" Click="MarkdownFormat" ToolTip="Image" Padding="8,3" Margin="2"/>
+                <Button Content="PDF" Click="MarkdownExportPdf" ToolTip="Export rendered Markdown to PDF" Padding="8,3" Margin="2"/>
+                <Button Content="Rule" Tag="Rule" Click="MarkdownFormat" ToolTip="Horizontal rule" Padding="8,3" Margin="2"/>
             </WrapPanel>
         </Border>
         <Border x:Name="SearchPanel" DockPanel.Dock="Top" Visibility="Collapsed" Background="{DynamicResource PanelBrush}" Padding="6">
@@ -158,16 +254,63 @@
                           Background="{DynamicResource BorderBrush}"/>
 
             <!-- Code editor workspace -->
-            <DockPanel Grid.Column="2">
+            <DockPanel Grid.Column="2" MinWidth="0" ClipToBounds="True">
 
                 <DockPanel DockPanel.Dock="Top">
                     <Button x:Name="HexMode" DockPanel.Dock="Right" Style="{StaticResource EditorToolButton}" Click="ViewHex" ToolTip="Toggle Hex View" AutomationProperties.Name="Toggle Hex View"><Image x:Name="HexModeIcon" Width="20" Height="20" Source="{StaticResource IconHex}"/></Button>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource EditorToolButton}" Click="CloseTab" ToolTip="Close active tab" AutomationProperties.Name="Close active tab"><Image Width="20" Height="20" Source="{StaticResource IconClose}"/></Button>
                     <Button DockPanel.Dock="Right" Style="{StaticResource EditorToolButton}" Click="ToggleWhitespace" ToolTip="Toggle whitespace" AutomationProperties.Name="Toggle whitespace"><Image Width="20" Height="20" Source="{StaticResource IconWhitespace}"/></Button>
-                    <ListBox x:Name="Tabs" SelectionChanged="SwitchTab" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox x:Name="Tabs" SelectionChanged="SwitchTab"
+                             ItemContainerStyle="{StaticResource StudioTabItemStyle}"
+                             Background="#202C3A" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
                         </ListBox.ItemsPanel>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel LastChildFill="True" MinWidth="65">
+                                    <Button DockPanel.Dock="Right" Width="27" Height="25"
+                                            Margin="7,0,0,0" Padding="0" Background="Transparent"
+                                            BorderThickness="0" Foreground="#EAF1FA"
+                                            VerticalAlignment="Center" ToolTip="Close tab"
+                                            Click="CloseTabFromButton" Tag="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="CloseBackground" Background="Transparent"
+                                                                    CornerRadius="3" SnapsToDevicePixels="True">
+                                                                <TextBlock Text="×" FontFamily="Segoe UI" FontSize="21"
+                                                                           FontWeight="SemiBold" Foreground="#EAF1FA"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                           TextAlignment="Center" Margin="0,-2,0,0"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="CloseBackground" Property="Background" Value="#52677E"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsPressed" Value="True">
+                                                                    <Setter TargetName="CloseBackground" Property="Background" Value="#6A8098"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
 
@@ -178,12 +321,18 @@
                            Text="Untitled"/>
 
                 <Grid>
-                    <Grid x:Name="TextPaneGrid">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0"/></Grid.ColumnDefinitions>
+                    <Grid x:Name="TextPaneGrid" ClipToBounds="True" MinWidth="0" SizeChanged="TextPaneGrid_SizeChanged">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" MinWidth="0"/><ColumnDefinition Width="0"/><ColumnDefinition Width="0" MinWidth="0"/></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="0"/><RowDefinition Height="0"/></Grid.RowDefinitions>
                         <jolly:JollyCodeEditorView x:Name="EditorView"/>
                         <GridSplitter x:Name="SplitDivider" Visibility="Collapsed" Background="{DynamicResource BorderBrush}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
                         <jolly:JollyCodeEditorView x:Name="SecondEditorView" Visibility="Collapsed"/>
+                        <Border x:Name="MarkdownPreviewFrame" Grid.Column="2" Visibility="Collapsed"
+                                MinWidth="0" ClipToBounds="True" Background="#FFFFFF"
+                                BorderBrush="#455467" BorderThickness="1,0,1,1">
+                            <markdown:MarkdownPreviewControl x:Name="MarkdownPreview"
+                                MinWidth="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                        </Border>
                     </Grid>
                     <Grid x:Name="HexPanel" Visibility="Collapsed">
                         <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

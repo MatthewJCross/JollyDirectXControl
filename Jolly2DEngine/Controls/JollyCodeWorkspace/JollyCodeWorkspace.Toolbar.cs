@@ -40,9 +40,7 @@ namespace Jolly2DEngine.Controls.JollyCodeWorkspace
 
         private void ShowFilesSearch(object sender, RoutedEventArgs e)
         {
-            SearchPanel.Visibility = Visibility.Visible;
-            SearchBox.Focus();
-            SearchBox.SelectAll();
+            ShowFileGrep();
         }
 
         private void ShowLine(object sender, RoutedEventArgs e)

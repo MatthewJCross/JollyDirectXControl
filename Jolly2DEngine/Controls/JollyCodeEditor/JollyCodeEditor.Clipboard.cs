@@ -10,6 +10,8 @@ namespace Jolly2DEngine.Controls.JollyCodeEditor
 {
     public sealed partial class JollyCodeEditor
     {
+        public int SelectionStart => System.Math.Min(caret, anchor);
+        public int SelectionLength => System.Math.Abs(caret - anchor);
         public bool HasSelection => caret != anchor || extraSelections.Exists(x => x.Start != x.End);
         public event EventHandler? ClipboardFailed;
 
